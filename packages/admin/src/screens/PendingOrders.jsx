@@ -63,7 +63,7 @@ function CopyIconButton({ text, title = "Copiază ID iiko" }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+      className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-colors shrink-0 cursor-pointer"
       title={copied ? "Copiat!" : title}
       aria-label={copied ? "Copiat!" : title}
     >
@@ -504,7 +504,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
       <div className="apple-card overflow-x-auto">
         <table className="w-full text-left border-collapse table-auto">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <tr className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08]">
               <th className="w-8 px-1.5 py-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 text-center">Nr.</th>
               <th className="px-2 py-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500"># Comandă</th>
               <th className="px-2 py-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Brand & Locație</th>
@@ -514,7 +514,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
               <th className="w-8 px-1.5 py-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 text-right"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-center py-12 text-slate-500 dark:text-slate-400 text-sm font-medium">
@@ -548,7 +548,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                       className={`transition-colors cursor-pointer select-none ${
                         isExpanded 
                           ? 'bg-blue-50/70 dark:bg-blue-900/20' 
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                          : 'hover:bg-slate-50 dark:hover:bg-white/[0.06]'
                       }`}
                       onClick={() => setExpandedId(isExpanded ? null : itemKey)}
                     >
@@ -594,7 +594,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                             <span className="text-[11px] text-slate-700 dark:text-slate-300 font-semibold truncate max-w-[90px]" title={locInfo.locationName}>
                               {locInfo.locationName}
                             </span>
-                            <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs">
+                            <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded text-[9px] font-semibold bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.10] shadow-2xs">
                               <Monitor size={8.5} className="text-blue-500" />
                               <span>{locInfo.kioskLabel}</span>
                             </span>
@@ -610,7 +610,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                             {items.slice(0, 3).map((it, pIdx) => {
                               const img = resolveProductImage(it);
                               return (
-                                <div key={pIdx} className="w-5 h-5 rounded-full border border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-700 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                                <div key={pIdx} className="w-5 h-5 rounded-full border border-white dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.09] overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
                                   {img ? (
                                     <img src={img} alt={it.name} className="w-full h-full object-cover" />
                                   ) : (
@@ -667,7 +667,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                       <td className="w-8 px-1.5 py-2 text-right whitespace-nowrap" onClick={e => e.stopPropagation()}>
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : itemKey)}
-                          className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                          className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                           title={isExpanded ? 'Restrânge detaliile' : 'Deschide detaliile'}
                           aria-label={isExpanded ? 'Restrânge detaliile' : 'Deschide detaliile'}
                         >
@@ -678,11 +678,11 @@ export default function PendingOrders({ backend, onGoToOrder }) {
 
                     {/* Accordion Expanded Detail View (Exact ca în IikoLogs cu poze și informații complete) */}
                     {isExpanded && (
-                      <tr className="bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-700">
+                      <tr className="bg-slate-50/80 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.10]">
                         <td colSpan={7} className="px-2.5 py-2.5 sm:px-3 sm:py-3">
                           <div className="space-y-2.5">
                             {/* Accordion Header */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/[0.10]">
                               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                                 <span 
                                   className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-[200px] cursor-pointer hover:text-blue-600 transition-colors" 
@@ -708,12 +708,12 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                 </button>
                                 <span 
                                   style={{ color: BRAND_COLORS[brand] || '#e11d48' }}
-                                  className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs"
+                                  className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] shadow-2xs"
                                 >
                                   <BrandLogo brandId={brand} size={13} />
                                   <span>{BRAND_LABELS[brand] || brand}</span>
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs">
+                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.10] shadow-2xs">
                                   <Monitor size={9} className="text-blue-500" />
                                   <span>{locInfo.locationName} • {locInfo.kioskLabel}</span>
                                 </span>
@@ -753,14 +753,14 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                               
                               {/* 1. ÎNAINTE DE FINALIZARE */}
-                              <div className="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                              <div className="bg-white dark:bg-[#161618] rounded-xl p-2.5 border border-slate-200 dark:border-white/[0.08] shadow-xs flex flex-col justify-between">
                                 <div>
-                                  <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-100 dark:border-slate-800">
+                                  <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-100 dark:border-white/[0.08]">
                                     <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-bold text-[10.5px] uppercase tracking-wider">
                                       <Clock className="w-3.5 h-3.5 text-slate-500" />
                                       <span>1. Sesiune Kiosk</span>
                                     </div>
-                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.10] whitespace-nowrap">
                                       {item.initialAttempt ? 'Tentativă Anterioară' : 'Sesiune Kiosk'}
                                     </span>
                                   </div>
@@ -820,7 +820,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                   )}
 
                                   {/* Produse din coș cu POZE complete - varianta compactă */}
-                                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
                                       Produse în Coș ({items.length})
                                     </span>
@@ -828,9 +828,9 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                       {items.map((it, idx) => {
                                         const img = resolveProductImage(it);
                                         return (
-                                          <div key={idx} className="flex items-center gap-2 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                                          <div key={idx} className="flex items-center gap-2 p-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.10]">
                                             {/* Foto Produs */}
-                                            <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                                            <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.14] overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
                                               {img ? (
                                                 <img src={img} alt={it.name} className="w-full h-full object-cover" />
                                               ) : (
@@ -851,7 +851,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                               {it.selectedModifiers && it.selectedModifiers.length > 0 && (
                                                 <div className="flex flex-wrap gap-1 mt-0.5">
                                                   {it.selectedModifiers.map((m, mIdx) => (
-                                                    <span key={mIdx} className="px-1 py-0.2 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[9px] text-slate-600 dark:text-slate-300">
+                                                    <span key={mIdx} className="px-1 py-0.2 rounded bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.14] text-[9px] text-slate-600 dark:text-slate-300">
                                                       + {m.optionName || m.name || m.modId} {Number(m.price) > 0 ? `(${formatThousands(m.price)} lei)` : ''}
                                                     </span>
                                                   ))}
@@ -885,20 +885,20 @@ export default function PendingOrders({ backend, onGoToOrder }) {
 
                               {/* 2. DUPĂ FINALIZARE */}
                               {isTimeoutUnfinalized ? (
-                                <div className="bg-slate-50/70 dark:bg-slate-900/60 rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                                <div className="bg-slate-50/70 dark:bg-[#161618]/60 rounded-xl p-2.5 border border-slate-200 dark:border-white/[0.08] shadow-xs flex flex-col justify-between">
                                   <div>
-                                    <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-200/80 dark:border-slate-800">
+                                    <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
                                       <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 font-bold text-[10.5px] uppercase tracking-wider">
                                         <XCircle className="w-3.5 h-3.5 text-slate-400" />
                                         <span>2. Sincronizare & iiko</span>
                                       </div>
-                                      <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 whitespace-nowrap">
+                                      <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-200/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/[0.10] whitespace-nowrap">
                                         Nefinalizată
                                       </span>
                                     </div>
 
-                                    <div className="py-2 px-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-center space-y-1">
-                                      <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 mx-auto flex items-center justify-center">
+                                    <div className="py-2 px-2.5 rounded-lg bg-white dark:bg-[#1C1C1E]/90 border border-slate-200/70 dark:border-white/[0.10] text-center space-y-1">
+                                      <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/[0.09] text-slate-400 mx-auto flex items-center justify-center">
                                         <XCircle className="w-3.5 h-3.5 text-slate-400" />
                                       </div>
                                       <div>
@@ -909,13 +909,13 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                           În termen de 2-3 minute nu a venit nicio confirmare a plății. Clientul a părăsit ecranul sau a anulat plata la POS.
                                         </p>
                                       </div>
-                                      <div className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
+                                      <div className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-slate-100 dark:bg-white/[0.09] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.14]">
                                         <span>Fără bon emis • Netransmis în iiko</span>
                                       </div>
                                     </div>
                                   </div>
 
-                                  <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[10.5px]">
+                                  <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between text-[10.5px]">
                                     <span className="text-slate-400 font-medium">Stare Kiosk:</span>
                                     <span className="font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
                                       <Clock className="w-3 h-3 text-slate-400" /> Abandonată ({ageMinutes} min)
@@ -923,7 +923,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                   </div>
                                 </div>
                               ) : (
-                                <div className="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-emerald-200/80 dark:border-emerald-900/50 shadow-xs flex flex-col justify-between">
+                                <div className="bg-white dark:bg-[#161618] rounded-xl p-2.5 border border-emerald-200/80 dark:border-emerald-900/50 shadow-xs flex flex-col justify-between">
                                   <div>
                                     <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-emerald-100 dark:border-emerald-900/30">
                                       <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-[10.5px] uppercase tracking-wider">
@@ -933,7 +933,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                       <span className={`px-1.5 py-0.2 rounded text-[9px] font-semibold whitespace-nowrap ${
                                         item.kind === 'finalized_success' 
                                           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                                          : 'bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.10]'
                                       }`}>
                                         {item.kind === 'finalized_success' ? 'Finalizată' : 'Așteaptă Încasare'}
                                       </span>
@@ -980,7 +980,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                         if (!iikoId) return null;
                                         const shortId = iikoId.length > 12 ? `${iikoId.slice(0, 8)}...` : iikoId;
                                         return (
-                                          <div className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-1.5 mt-1">
+                                          <div className="px-2.5 py-1 bg-slate-50 dark:bg-white/[0.06] rounded-lg border border-slate-200/80 dark:border-white/[0.10] flex items-center justify-between gap-1.5 mt-1">
                                             <span className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5 truncate" title={iikoId}>
                                               <span>ID iiko:</span>
                                               <strong className="tabular-nums text-emerald-600 dark:text-emerald-400 font-bold" title={iikoId}>
@@ -995,7 +995,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                                   </div>
 
                                   {/* Stare casierie */}
-                                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-[11px]">
                                     <span className="text-slate-400 font-medium">Stare Încasare:</span>
                                     {item.paid || item.kind === 'finalized_success' ? (
                                       <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
@@ -1022,14 +1022,14 @@ export default function PendingOrders({ backend, onGoToOrder }) {
         </table>
 
         {/* ── Pagination Footer (Matching OrdersTable 1:1) ── */}
-        <div className="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-slate-200 dark:border-slate-800 text-sm text-slate-500 gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-slate-200 dark:border-white/[0.08] text-sm text-slate-500 gap-4">
           <div className="flex items-center gap-4">
             <span>
               Afișează&nbsp;
               <select 
                 value={itemsPerPage} 
                 onChange={e => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }} 
-                className="bg-transparent border border-slate-200 dark:border-slate-800 rounded-full px-2 py-1 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer outline-none"
+                className="bg-transparent border border-slate-200 dark:border-white/[0.08] rounded-full px-2 py-1 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer outline-none"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -1057,7 +1057,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                   className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium transition-colors ${
                     btn.disabled 
                       ? 'text-slate-300 dark:text-slate-700 cursor-not-allowed' 
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 cursor-pointer'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.12] active:scale-95 cursor-pointer'
                   }`}
                 >
                   {btn.label}
@@ -1079,7 +1079,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
             onClick={e => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.08]">
               {(() => {
                 const mBrand = detectBrand(selectedDraft);
                 const sInfo = formatLocationAndKiosk(selectedDraft);
@@ -1097,7 +1097,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                         </h3>
                         <span 
                           style={{ color: BRAND_COLORS[mBrand] || '#e11d48' }}
-                          className="inline-flex items-center gap-1 text-[10px] px-2 py-0.2 rounded-full font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs"
+                          className="inline-flex items-center gap-1 text-[10px] px-2 py-0.2 rounded-full font-bold bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] shadow-2xs"
                         >
                           <BrandLogo brandId={mBrand} size={12} />
                           <span>{BRAND_LABELS[mBrand] || mBrand}</span>
@@ -1124,7 +1124,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
               {/* Meta Info Box */}
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 grid grid-cols-2 gap-3">
+              <div className="bg-slate-50 dark:bg-white/[0.04] p-4 rounded-2xl border border-slate-200/60 dark:border-white/[0.10] grid grid-cols-2 gap-3">
                 <div>
                   <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Locație & Kiosk</span>
                   {(() => {
@@ -1203,14 +1203,14 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                   </span>
                 </h4>
 
-                <div className="space-y-2 border border-slate-100 dark:border-slate-800 rounded-2xl p-2 bg-slate-50/50 dark:bg-slate-900/50 max-h-72 overflow-y-auto">
+                <div className="space-y-2 border border-slate-100 dark:border-white/[0.08] rounded-2xl p-2 bg-slate-50/50 dark:bg-[#161618]/50 max-h-72 overflow-y-auto">
                   {(selectedDraft.payload?.items || []).map((it, idx) => {
                     const img = resolveProductImage(it);
                     return (
-                      <div key={idx} className="bg-white dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-3 shadow-xs">
+                      <div key={idx} className="bg-white dark:bg-[#1C1C1E]/90 p-3 rounded-2xl border border-slate-200/60 dark:border-white/[0.10] flex items-center justify-between gap-3 shadow-xs">
                         <div className="flex items-center gap-3 min-w-0">
                           {/* Poza Produsului */}
-                          <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
+                          <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-white/[0.09] border border-slate-200 dark:border-white/[0.14] overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
                             {img ? (
                               <img src={img} alt={it.name} className="w-full h-full object-cover" />
                             ) : (
@@ -1229,7 +1229,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
                             {it.selectedModifiers && it.selectedModifiers.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">
                                 {it.selectedModifiers.map((m, mIdx) => (
-                                  <span key={mIdx} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-[10px] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-600">
+                                  <span key={mIdx} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.09] text-[10px] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.14]">
                                     + {m.optionName || m.name || m.modId} {Number(m.price) > 0 ? `(${formatThousands(m.price)} lei)` : ''}
                                   </span>
                                 ))}
@@ -1262,7 +1262,7 @@ export default function PendingOrders({ backend, onGoToOrder }) {
 
               {/* Total Row */}
               <div 
-                className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 cursor-pointer hover:opacity-85 transition-opacity"
+                className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/[0.08] cursor-pointer hover:opacity-85 transition-opacity"
                 onClick={() => setThermalReceiptOrder(selectedDraft)}
                 title="Apasă pentru a deschide bonul de casă"
               >
@@ -1274,10 +1274,10 @@ export default function PendingOrders({ backend, onGoToOrder }) {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+            <div className="p-4 bg-slate-50 dark:bg-white/[0.04] border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-end gap-3">
               <button
                 onClick={() => setSelectedDraft(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-full border border-slate-200 dark:border-white/[0.10] text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
                 Închide
               </button>

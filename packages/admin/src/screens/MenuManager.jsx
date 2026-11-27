@@ -546,7 +546,7 @@ export function MenuProfileEditorModal({
           const hasChildren = categories.some(c => c.parentGroup === cat.id);
           
           return (
-            <div key={cat.id} className="p-4 sm:p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+            <div key={cat.id} className="p-4 sm:p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200 dark:border-white/[0.10] shadow-sm transition-colors">
               <div className={`flex items-center justify-between ${hasProds.length ? 'mb-4' : ''}`}>
                 <strong className={`flex items-center gap-2.5 text-lg text-slate-900 dark:text-white transition-opacity duration-200 ${effectivelyHidden ? 'opacity-40' : 'opacity-100'}`}>
                    <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -556,7 +556,7 @@ export function MenuProfileEditorModal({
                 </strong>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input type="checkbox" className="sr-only peer" checked={!effectivelyHidden} onChange={e => handleToggleHide(cat.id, !e.target.checked)} />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-[#2C2C2E] peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-white/[0.14] peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
@@ -575,10 +575,10 @@ export function MenuProfileEditorModal({
                     }
 
                     return (
-                      <div key={p.id} className={`flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700 transition-opacity duration-200 ${effectivelyHidden || pEffectivelyHidden ? 'opacity-40' : 'opacity-100'}`}>
+                      <div key={p.id} className={`flex items-center justify-between p-3 bg-slate-50 dark:bg-[#161618]/50 rounded-xl border border-slate-200 dark:border-white/[0.10] transition-opacity duration-200 ${effectivelyHidden || pEffectivelyHidden ? 'opacity-40' : 'opacity-100'}`}>
                         <div className="flex items-center gap-3 flex-1 overflow-hidden">
                           {p.image && (
-                            <img src={proxySyrveImage(p.image)} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
+                            <img src={proxySyrveImage(p.image)} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/[0.10]" />
                           )}
                           <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">{p.name}</span>
                         </div>
@@ -623,12 +623,12 @@ export function MenuProfileEditorModal({
   }, [rootMenuItems, activeTab, menu.categories]);
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-900 rounded-[24px] border border-slate-200 dark:border-slate-800 p-8 flex flex-col gap-8 w-full max-w-6xl mx-auto shadow-2xl overflow-y-auto max-h-[90vh]">
+    <div className="bg-slate-50 dark:bg-[#161618] rounded-[24px] border border-slate-200 dark:border-white/[0.08] p-8 flex flex-col gap-8 w-full max-w-6xl mx-auto shadow-2xl overflow-y-auto max-h-[90vh]">
       
       {/* Header Area */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
         <div className="flex items-center gap-4 flex-1">
-          <button className="shrink-0 w-11 h-11 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 transition-colors border border-slate-200 dark:border-slate-700 shadow-sm" onClick={onClose}>
+          <button className="shrink-0 w-11 h-11 rounded-full bg-white dark:bg-[#1C1C1E] hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center text-slate-500 transition-colors border border-slate-200 dark:border-white/[0.10] shadow-sm" onClick={onClose}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           </button>
           <div className="flex-1 max-w-xl">
@@ -636,7 +636,7 @@ export function MenuProfileEditorModal({
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {localHiddenItemsOverride !== null ? 'Personalizare Meniu Kiosk' : 'Editare Profil Meniu'}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-white/[0.10]">
                 Brand: {brand.name}
               </span>
               {locationName && (
@@ -650,7 +650,7 @@ export function MenuProfileEditorModal({
                   <select
                     value={selectedLocId}
                     onChange={e => handleLocationChange(e.target.value)}
-                    className="text-xs px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border border-slate-300 dark:border-slate-600 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+                    className="text-xs px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-200 font-semibold border border-slate-300 dark:border-white/[0.14] focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
                   >
                     {locations.map(l => (
                       <option key={l.id} value={l.id}>
@@ -668,13 +668,13 @@ export function MenuProfileEditorModal({
                 onChange={e => setProfileName(e.target.value)}
                 placeholder="Nume profil (ex: Cluj 1 - fără desert)"
                 title="Editează numele acestui profil de meniu"
-                className="w-full max-w-md px-3.5 h-11 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold text-base focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm transition-all"
+                className="w-full max-w-md px-3.5 h-11 bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] rounded-xl text-slate-900 dark:text-white font-bold text-base focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm transition-all"
               />
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <button className="px-6 h-11 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors cursor-pointer" onClick={onClose}>Renunță</button>
+          <button className="px-6 h-11 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors cursor-pointer" onClick={onClose}>Renunță</button>
           <button 
             className="px-8 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer" 
             onClick={() => onSave({ ...profile, name: profileName.trim() || profile?.name || 'Profil Meniu', hiddenItems, rootFolderId: rootFolderId === '' ? null : rootFolderId })}
@@ -690,7 +690,7 @@ export function MenuProfileEditorModal({
         <>
           {/* Top Config Root Folder */}
           {localHiddenItemsOverride === null ? (
-            <div className="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-3 shadow-sm">
+            <div className="p-6 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200 dark:border-white/[0.10] flex flex-col gap-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <label className="font-bold text-slate-900 dark:text-white text-base m-0">Filtrează meniul doar la o mapă specifică (Opțional / Avansat)</label>
                 {rootFolderId && (
@@ -706,7 +706,7 @@ export function MenuProfileEditorModal({
               <p className="m-0 text-slate-500 text-sm leading-relaxed max-w-3xl">
                 <strong className="text-slate-700 dark:text-slate-200">Atenție:</strong> Lăsați <strong>gol</strong> pentru a afișa întregul meniu normal. Dacă selectați o categorie aici, Kiosk-ul va afișa <span className="text-amber-600 font-bold">DOAR acea categorie</span> și va ascunde tot restul restaurantului. Pentru a ascunde doar un desert sau alt produs, lăsați câmpul pe „-- Întreg Meniul --” și folosiți butoanele de ochi (Ascunde) de mai jos.
               </p>
-              <select className="mt-2 w-full max-w-md px-4 h-11 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium" value={rootFolderId || ''} onChange={e => { setRootFolderId(e.target.value); setActiveTab(null); }}>
+              <select className="mt-2 w-full max-w-md px-4 h-11 bg-slate-50 dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium" value={rootFolderId || ''} onChange={e => { setRootFolderId(e.target.value); setActiveTab(null); }}>
                 <option value="">-- Întreg Meniul (Recomandat - Fără restricție) --</option>
                 {menu.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
@@ -733,7 +733,7 @@ export function MenuProfileEditorModal({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Caută rapid un produs după nume sau categorie (ex: Burger, Cola, Rolls, Desert)..."
-              className="w-full pl-11 pr-10 h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-sm font-medium transition-all"
+              className="w-full pl-11 pr-10 h-12 bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-sm font-medium transition-all"
             />
             {searchQuery && (
               <button
@@ -768,7 +768,7 @@ export function MenuProfileEditorModal({
               </div>
 
               {filteredProducts.length === 0 ? (
-                <div className="py-16 text-center bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-500">
+                <div className="py-16 text-center bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200 dark:border-white/[0.10] text-slate-500">
                   <p className="text-base font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Niciun produs găsit
                   </p>
@@ -794,8 +794,8 @@ export function MenuProfileEditorModal({
                     return (
                       <div
                         key={p.id}
-                        className={`flex items-center justify-between p-3.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-all duration-200 ${
-                          pEffectivelyHidden ? 'opacity-40 bg-slate-100 dark:bg-slate-800/40' : 'opacity-100'
+                        className={`flex items-center justify-between p-3.5 bg-white dark:bg-[#1C1C1E] rounded-xl border border-slate-200 dark:border-white/[0.10] shadow-sm transition-all duration-200 ${
+                          pEffectivelyHidden ? 'opacity-40 bg-slate-100 dark:bg-white/[0.04]' : 'opacity-100'
                         }`}
                       >
                         <div className="flex items-center gap-3 flex-1 overflow-hidden min-w-0">
@@ -803,10 +803,10 @@ export function MenuProfileEditorModal({
                             <img
                               src={proxySyrveImage(p.image)}
                               alt=""
-                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/[0.10]"
                             />
                           ) : (
-                            <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0 text-slate-400 text-xs font-bold">
+                            <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-white/[0.09] flex items-center justify-center shrink-0 text-slate-400 text-xs font-bold">
                               </div>
                           )}
                           <div className="flex flex-col min-w-0 pr-2">
@@ -815,7 +815,7 @@ export function MenuProfileEditorModal({
                             </span>
                             <div className="flex items-center gap-2 mt-0.5">
                               {cat && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md truncate">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.08] px-2 py-0.5 rounded-md truncate">
                                   {cat.name}
                                 </span>
                               )}

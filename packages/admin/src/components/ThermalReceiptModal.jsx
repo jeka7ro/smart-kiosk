@@ -115,7 +115,7 @@ export default function ThermalReceiptModal({ order, onClose }) {
         </button>
 
         {/* Receipt Header with Brand Logo */}
-        <div className="flex flex-col items-center text-center pb-3 border-b border-dashed border-slate-300 dark:border-slate-700">
+        <div className="flex flex-col items-center text-center pb-3 border-b border-dashed border-slate-300 dark:border-white/[0.10]">
           {(rc.brands || [rc.brand]).map((b, i) => {
             const logoInfo = getReceiptBrandLogo(b);
             const initialSrc = logoInfo.mono || logoInfo.color;
@@ -168,7 +168,7 @@ export default function ThermalReceiptModal({ order, onClose }) {
               {isCash ? 'NEACHITAT – ACHITAȚI LA CASĂ' : 'ACHITAT CARD POS'}
             </span>
 
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-white/[0.05] dark:text-slate-300 uppercase tracking-wider">
               {rc.orderType === 'takeaway' ? 'LA PACHET' : 'LA MASĂ'}
             </span>
           </div>
@@ -176,11 +176,11 @@ export default function ThermalReceiptModal({ order, onClose }) {
 
         {/* Products Section */}
         <div className="py-2.5">
-          <div className="text-[11px] font-bold uppercase text-slate-400 tracking-wider pb-1.5 border-b border-slate-200 dark:border-slate-700/60">
+          <div className="text-[11px] font-bold uppercase text-slate-400 tracking-wider pb-1.5 border-b border-slate-200 dark:border-white/[0.10]">
             PRODUSE
           </div>
 
-          <div className="py-2 space-y-2 border-b border-dashed border-slate-300 dark:border-slate-700 max-h-[320px] overflow-y-auto pr-1">
+          <div className="py-2 space-y-2 border-b border-dashed border-slate-300 dark:border-white/[0.10] max-h-[320px] overflow-y-auto pr-1">
             {(rc.items || []).map((item, i) => (
               <div key={i} className="text-xs">
                 <div className="flex items-start justify-between gap-2">
@@ -203,14 +203,14 @@ export default function ThermalReceiptModal({ order, onClose }) {
 
         {/* Voucher / Promo Discount Row */}
         {(rc.voucherCode || rc.voucherDiscount > 0) && (
-          <div className="flex items-center justify-between py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border-b border-dashed border-slate-300 dark:border-slate-700">
+          <div className="flex items-center justify-between py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border-b border-dashed border-slate-300 dark:border-white/[0.10]">
             <span>Cupon {rc.voucherCode || 'PROMO'}:</span>
             <span>-{formatThousands(Number(rc.voucherDiscount || 0))} RON</span>
           </div>
         )}
 
         {/* Total Section */}
-        <div className="flex items-center justify-between py-2.5 text-sm font-black text-slate-900 dark:text-white border-b border-dashed border-slate-300 dark:border-slate-700">
+        <div className="flex items-center justify-between py-2.5 text-sm font-black text-slate-900 dark:text-white border-b border-dashed border-slate-300 dark:border-white/[0.10]">
           <span>TOTAL:</span>
           <span className="text-base text-emerald-600 dark:text-emerald-400">
             {formatThousands(Number(rc.total || 0))} RON

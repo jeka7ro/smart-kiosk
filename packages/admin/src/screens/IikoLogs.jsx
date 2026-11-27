@@ -691,7 +691,7 @@ export default function IikoLogs() {
       <div className="apple-card overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[850px]">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <tr className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08]">
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 w-12 text-center">Nr.</th>
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Data / Ora</th>
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">ID Comandă</th>
@@ -721,7 +721,7 @@ export default function IikoLogs() {
               return (
                 <React.Fragment key={logKey}>
                   <tr
-                    className={`border-b border-slate-100 dark:border-slate-800/50 transition-colors cursor-pointer ${isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'}`}
+                    className={`border-b border-slate-100 dark:border-white/[0.08] transition-colors cursor-pointer ${isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-white/[0.06]'}`}
                     onClick={() => setExpandedId(isExpanded ? null : logKey)}
                   >
                     <td className="px-4 py-3 text-center text-slate-400 text-xs tabular-nums">
@@ -766,7 +766,7 @@ export default function IikoLogs() {
                           {/* Mini imagini produse */}
                           <div className="flex -space-x-1.5 shrink-0">
                             {details.items.slice(0, 3).map((it, pIdx) => (
-                              <div key={pIdx} className="w-6 h-6 rounded-full border border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-700 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                              <div key={pIdx} className="w-6 h-6 rounded-full border border-white dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.09] overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
                                 {it.imageUrl ? (
                                   <img src={it.imageUrl} alt={it.name} className="w-full h-full object-cover" />
                                 ) : (
@@ -840,13 +840,13 @@ export default function IikoLogs() {
                   </tr>
 
                   {isExpanded && (
-                    <tr className="bg-slate-50 dark:bg-slate-800/30">
-                      <td colSpan={8} className="px-6 py-5 border-b border-slate-200 dark:border-slate-700">
+                    <tr className="bg-slate-50 dark:bg-white/[0.03]">
+                      <td colSpan={8} className="px-6 py-5 border-b border-slate-200 dark:border-white/[0.10]">
                         <div className="space-y-6">
                           
                           {/* ── DETALII COMANDĂ (Ce s-a comandat) ── */}
-                          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                          <div className="bg-white dark:bg-[#161618] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] shadow-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/[0.08]">
                               <div className="flex items-center gap-3">
                                 <BrandLogo brandId={log.brandId} size={26} />
                                 <div>
@@ -916,7 +916,7 @@ export default function IikoLogs() {
                                     btn.innerText = 'Copiat!';
                                     setTimeout(() => { btn.innerHTML = prev; }, 1500);
                                   }}
-                                  className="px-2.5 py-1 bg-white dark:bg-slate-800 rounded-full border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-50 transition-colors"
+                                  className="px-2.5 py-1 bg-white dark:bg-[#1C1C1E] rounded-full border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-50 transition-colors"
                                 >
                                   Copiază ID
                                 </button>
@@ -924,8 +924,8 @@ export default function IikoLogs() {
                             )}
 
                             {/* Card Audit Syrve: Preț Catalog vs Reducere vs Încasat */}
-                            <div className="mt-3 p-3.5 bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/80">
-                              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-200/80 dark:border-slate-700/60">
+                            <div className="mt-3 p-3.5 bg-slate-50/90 dark:bg-white/[0.05] rounded-2xl border border-slate-200 dark:border-white/[0.10]">
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-200/80 dark:border-white/[0.10]">
                                 <div className="flex items-center gap-2">
                                   <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                                   <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
@@ -952,25 +952,25 @@ export default function IikoLogs() {
                               </div>
 
                               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                                <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <div className="p-2.5 bg-white dark:bg-[#161618] rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Catalog Brut</span>
                                   <span className="text-sm font-black text-slate-800 dark:text-slate-100 mt-0.5 block">
                                     {formatThousands(audit.catalogGross)} lei
                                   </span>
                                 </div>
-                                <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <div className="p-2.5 bg-white dark:bg-[#161618] rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Reducere Kiosk</span>
                                   <span className={`text-sm font-black mt-0.5 block ${audit.hasDiscount ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}`}>
                                     {audit.hasDiscount ? `-${formatThousands(audit.discountSum)} lei` : '0.00 lei'}
                                   </span>
                                 </div>
-                                <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <div className="p-2.5 bg-white dark:bg-[#161618] rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Incasat POS</span>
                                   <span className="text-sm font-black text-slate-800 dark:text-slate-100 mt-0.5 block">
                                     {formatThousands(audit.paidSum)} lei
                                   </span>
                                 </div>
-                                <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <div className="p-2.5 bg-white dark:bg-[#161618] rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Balanta Syrve</span>
                                   <span className={`text-sm font-black mt-0.5 block ${audit.isBalanced ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                                     {audit.isBalanced ? '0.00 lei' : `+${formatThousands(audit.balanceGap)} lei restanta`}
@@ -979,10 +979,10 @@ export default function IikoLogs() {
                               </div>
 
                               {audit.hasDiscount && audit.discounts.length > 0 && (
-                                <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/50 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                                <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-white/[0.10] flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                                   <span className="font-semibold text-slate-600 dark:text-slate-400">Detalii reducere Syrve:</span>
                                   {audit.discounts.map((d, dIdx) => (
-                                    <span key={dIdx} className="tabular-nums px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                                    <span key={dIdx} className="tabular-nums px-2 py-0.5 rounded bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] text-slate-700 dark:text-slate-300">
                                       {d.type || 'RMS'} | ID: {d.discountTypeId || '—'} | Suma: -{formatThousands(d.sum || 0)} lei
                                     </span>
                                   ))}
@@ -1003,12 +1003,12 @@ export default function IikoLogs() {
                               ) : (
                                 <div className="space-y-2">
                                   {details.items.map((it, iIdx) => (
-                                    <div key={iIdx} className="p-3 rounded-2xl flex items-center justify-between gap-4 bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
+                                    <div key={iIdx} className="p-3 rounded-2xl flex items-center justify-between gap-4 bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-100/70 dark:hover:bg-white/[0.06] transition-colors">
                                       <div className="flex items-center gap-3 min-w-0">
                                         <div className="font-bold text-slate-400 text-xs shrink-0 w-5 text-right">
                                           {iIdx + 1}.
                                         </div>
-                                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-700 shrink-0 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+                                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-200 dark:bg-white/[0.09] shrink-0 flex items-center justify-center border border-slate-200 dark:border-white/[0.10]">
                                           {it.imageUrl ? (
                                             <img src={it.imageUrl} alt={it.name} className="w-full h-full object-cover" />
                                           ) : (
@@ -1023,7 +1023,7 @@ export default function IikoLogs() {
                                           {it.selectedModifiers && it.selectedModifiers.length > 0 && (
                                             <div className="flex flex-wrap gap-1.5 mt-1">
                                               {it.selectedModifiers.map((m, mIdx) => (
-                                                <span key={mIdx} className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                                                <span key={mIdx} className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-300">
                                                   + {m.optionName || m.name || m.productId} {Number(m.price) > 0 ? `(${formatThousands(m.price)} lei)` : ''}
                                                 </span>
                                               ))}
@@ -1075,7 +1075,7 @@ export default function IikoLogs() {
                                     btn.innerText = 'Copiat!';
                                     setTimeout(() => { btn.innerHTML = prev; }, 1500);
                                   }}
-                                  className="text-xs px-2.5 py-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors flex items-center gap-1 font-bold"
+                                  className="text-xs px-2.5 py-1 bg-slate-200 dark:bg-white/[0.09] text-slate-700 dark:text-slate-300 rounded-full hover:bg-slate-300 dark:hover:bg-white/[0.15] transition-colors flex items-center gap-1 font-bold"
                                 >
                                   <Copy size={13} /> Copiază
                                 </button>
@@ -1103,7 +1103,7 @@ export default function IikoLogs() {
                                     btn.innerText = 'Copiat!';
                                     setTimeout(() => { btn.innerHTML = prev; }, 1500);
                                   }}
-                                  className="text-xs px-2.5 py-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors flex items-center gap-1 font-bold"
+                                  className="text-xs px-2.5 py-1 bg-slate-200 dark:bg-white/[0.09] text-slate-700 dark:text-slate-300 rounded-full hover:bg-slate-300 dark:hover:bg-white/[0.15] transition-colors flex items-center gap-1 font-bold"
                                 >
                                   <Copy size={13} /> Copiază
                                 </button>
@@ -1127,14 +1127,14 @@ export default function IikoLogs() {
         </table>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 rounded-b-2xl">
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/[0.08] rounded-b-2xl">
           <div className="flex items-center gap-4 text-sm text-slate-500">
             <span className="flex items-center gap-2">
               Afișează
               <select
                 value={itemsPerPage}
                 onChange={e => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -1155,7 +1155,7 @@ export default function IikoLogs() {
                 { label: '»', action: () => setCurrentPage(totalPages),  disabled: currentPage === totalPages },
               ].map(btn => (
                 <button key={btn.label} onClick={btn.action} disabled={btn.disabled}
-                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}
+                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] cursor-pointer'}`}
                 >{btn.label}</button>
               ))}
             </div>
@@ -1202,7 +1202,7 @@ export default function IikoLogs() {
             <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {/* Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
                     Comenzi Verificate
                   </span>
@@ -1229,7 +1229,7 @@ export default function IikoLogs() {
                 <div className={`p-4 rounded-2xl border ${
                   auditStats.discrepancyCount > 0
                     ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50'
-                    : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'
+                    : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.08]'
                 }`}>
                   <span className={`text-xs font-bold uppercase tracking-wider block ${
                     auditStats.discrepancyCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-400'
@@ -1265,7 +1265,7 @@ export default function IikoLogs() {
                       className={`px-3.5 h-8 rounded-full text-xs font-bold transition-all border ${
                         auditFilter === tab.id
                           ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200'
+                          : 'bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200'
                       }`}
                     >
                       {tab.label}
@@ -1279,7 +1279,7 @@ export default function IikoLogs() {
                     placeholder="Filtrează comanda sau local..."
                     value={auditSearch}
                     onChange={e => setAuditSearch(e.target.value)}
-                    className="h-8 pl-8 pr-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-300 outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 pl-8 pr-3 rounded-full border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-xs text-slate-700 dark:text-slate-300 outline-none focus:ring-2 focus:ring-blue-500"
                     style={{ width: 220 }}
                   />
                 </div>
@@ -1296,11 +1296,11 @@ export default function IikoLogs() {
               )}
 
               {/* Audit Table */}
-              <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+              <div className="border border-slate-200 dark:border-white/[0.08] rounded-2xl overflow-hidden">
                 <div className="max-h-96 overflow-y-auto">
                   <table className="w-full text-left border-collapse">
-                    <thead className="bg-slate-50 dark:bg-slate-800/80 sticky top-0 z-10">
-                      <tr className="border-b border-slate-200 dark:border-slate-700">
+                    <thead className="bg-slate-50 dark:bg-[#1C1C1E]/90 sticky top-0 z-10">
+                      <tr className="border-b border-slate-200 dark:border-white/[0.10]">
                         <th className="px-3 py-2.5 text-[11px] font-bold uppercase text-slate-400">Nr.</th>
                         <th className="px-3 py-2.5 text-[11px] font-bold uppercase text-slate-400">Data / Ora</th>
                         <th className="px-3 py-2.5 text-[11px] font-bold uppercase text-slate-400">Local</th>
@@ -1313,7 +1313,7 @@ export default function IikoLogs() {
                         <th className="px-3 py-2.5 text-[11px] font-bold uppercase text-slate-400 text-right">Inspectează</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08] text-xs">
                       {auditFilteredLogs.length === 0 ? (
                         <tr>
                           <td colSpan={10} className="text-center py-10 text-slate-400 italic">
@@ -1325,7 +1325,7 @@ export default function IikoLogs() {
                           const audit = getSyrveAudit(l);
                           const logKey = l._id || `${l.id || l.order_id || ''}-${l.timestamp || l.created_at || ''}-${idx}`;
                           return (
-                            <tr key={logKey} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                            <tr key={logKey} className="hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors">
                               <td className="px-3 py-2 text-slate-400 tabular-nums text-[11px]">{idx + 1}</td>
                               <td className="px-3 py-2 whitespace-nowrap">
                                 <div className="font-semibold text-slate-700 dark:text-slate-300">
@@ -1336,7 +1336,7 @@ export default function IikoLogs() {
                                 </div>
                               </td>
                               <td className="px-3 py-2 whitespace-nowrap">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.10]">
                                   {getLogLocationName(l, ordersMap)}
                                 </span>
                               </td>
@@ -1380,7 +1380,7 @@ export default function IikoLogs() {
                                     setShowAuditModal(false);
                                     setExpandedId(logKey);
                                   }}
-                                  className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-colors"
+                                  className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-colors"
                                 >
                                   Deschide
                                 </button>
@@ -1396,7 +1396,7 @@ export default function IikoLogs() {
             </div>
 
             {/* Footer */}
-            <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] flex items-center justify-between">
               <span className="text-xs text-slate-500">
                 Verificare automata aplicata pe toate comenzile locale si din cloud.
               </span>

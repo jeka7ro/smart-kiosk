@@ -23,7 +23,7 @@ export default function BrandLogo({ brandId, size = 26, className = "" }) {
         src={src} 
         alt={brandId} 
         title={brandId}
-        className={`rounded-full object-contain bg-white shadow-xs border border-slate-200 dark:border-slate-700 ${className}`}
+        className={`rounded-full object-contain bg-white shadow-xs border border-slate-200 dark:border-white/[0.10] ${className}`}
         style={{ width: size, height: size, verticalAlign: 'middle', flexShrink: 0 }} 
         onError={(e) => { 
           e.target.style.display = 'none'; 
@@ -35,7 +35,7 @@ export default function BrandLogo({ brandId, size = 26, className = "" }) {
   return (
     <div 
       title={brandId || 'Brand'}
-      className={`rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold flex items-center justify-center text-[10px] uppercase border border-slate-200 dark:border-slate-700 ${className}`}
+      className={`rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-500 font-bold flex items-center justify-center text-[10px] uppercase border border-slate-200 dark:border-white/[0.10] ${className}`}
       style={{ width: size, height: size, flexShrink: 0 }}
     >
       {(brandId || '?').slice(0, 2)}

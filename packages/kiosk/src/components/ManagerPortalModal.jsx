@@ -21,11 +21,11 @@ const BRAND_LOGOS = {
   smashme: '/brands/smashme-logo.png',
   crunch: '/brands/crunch-logo.png',
   rollmaster: '/brands/rollmaster-logo.png',
-  lovesushi: '/brands/rollmaster-logo.png',
-  sushimaster: '/brands/rollmaster-logo.png',
-  ikura: '/brands/rollmaster-logo.png',
-  welovesushi: '/brands/rollmaster-logo.png',
-  pokiwoki: '/brands/smashme-logo.png'
+  lovesushi: '/brands/welovesushi-logo.png',
+  sushimaster: '/brands/sushimaster-logo.png',
+  ikura: '/brands/ikura-logo.png',
+  welovesushi: '/brands/welovesushi-logo.png',
+  pokiwoki: '/brands/pokiwoki-logo.png'
 };
 
 function formatCurrency(val) {
@@ -2129,7 +2129,7 @@ const KIOSK_EVENT_META = {
       )}
 
       {/* In-app Order Cancel Confirmation Modal */}
-      {orderToCancel && ReactDOM.createPortal(
+      {orderToCancel && createPortal(
         <div 
           className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setOrderToCancel(null)}

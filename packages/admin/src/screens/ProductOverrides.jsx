@@ -35,7 +35,7 @@ function ProductThumbnail({ product, override, onClick }) {
   if (!activeSrc || hasError) {
     return (
       <div 
-        className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 font-bold text-xs uppercase shrink-0 select-none shadow-xs"
+        className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.10] flex items-center justify-center text-slate-400 font-bold text-xs uppercase shrink-0 select-none shadow-xs"
         title="Fără imagine"
       >
         {(product.name || 'P').slice(0, 2)}
@@ -51,7 +51,7 @@ function ProductThumbnail({ product, override, onClick }) {
         onClick={onClick}
         title="Click pentru a mări imaginea"
         className={`w-12 h-12 object-cover rounded-xl cursor-pointer transition-transform hover:scale-105 shadow-xs ${
-          hasCustom ? 'border-2 border-violet-500' : 'border border-slate-200 dark:border-slate-700'
+          hasCustom ? 'border-2 border-violet-500' : 'border border-slate-200 dark:border-white/[0.10]'
         }`}
         onError={() => {
           if (!useFallback && fallback && fallback !== primary) {
@@ -63,7 +63,7 @@ function ProductThumbnail({ product, override, onClick }) {
       />
       {hasCustom && (
         <span 
-          className="absolute -top-1 -right-1 w-3 h-3 bg-violet-600 rounded-full border-2 border-white dark:border-slate-900 shadow-xs" 
+          className="absolute -top-1 -right-1 w-3 h-3 bg-violet-600 rounded-full border-2 border-white dark:border-white/[0.06] shadow-xs" 
           title="Poză Custom HD"
         />
       )}
@@ -605,7 +605,7 @@ export default function ProductOverrides() {
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-900 dark:hover:text-white" title="Bifează/Debifează pe Toate">
                       <input 
                         type="checkbox" 
-                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                         checked={filtered.length > 0 && filtered.every(p => !overrides[p.id]?.is_hidden)} 
                         onChange={() => {
                           const allAvailable = filtered.length > 0 && filtered.every(p => !overrides[p.id]?.is_hidden);
@@ -619,7 +619,7 @@ export default function ProductOverrides() {
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-900 dark:hover:text-white" title="Bifează/Debifează pe Toate">
                       <input 
                         type="checkbox" 
-                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                         checked={filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_vegetarian)} 
                         onChange={() => {
                           const allVeg = filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_vegetarian);
@@ -633,7 +633,7 @@ export default function ProductOverrides() {
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-900 dark:hover:text-white" title="Bifează/Debifează pe Toate">
                       <input 
                         type="checkbox" 
-                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                         checked={filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_spicy)} 
                         onChange={() => {
                           const allSpicy = filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_spicy);
@@ -647,7 +647,7 @@ export default function ProductOverrides() {
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-900 dark:hover:text-white" title="Bifează/Debifează pe Toate">
                       <input 
                         type="checkbox" 
-                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                        className="w-3.5 h-3.5 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                         checked={filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_featured)} 
                         onChange={() => {
                           const allFeatured = filtered.length > 0 && filtered.every(p => overrides[p.id]?.is_featured);
@@ -660,13 +660,13 @@ export default function ProductOverrides() {
                   <th className="w-24 px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Acțiuni</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
                 {pageItems.map((prod, i) => {
                   const over = overrides[prod.id] || {};
                   const hasCustom = !!over.custom_image_url;
                   
                   return (
-                    <tr key={prod.id} className="transition-colors hover:bg-slate-50/75 dark:hover:bg-slate-800/40">
+                    <tr key={prod.id} className="transition-colors hover:bg-slate-50/75 dark:hover:bg-white/[0.06]">
                       <td className="px-3 py-3 text-center text-xs text-slate-400 font-medium">
                         {(page - 1) * pageSize + i + 1}
                       </td>
@@ -744,8 +744,8 @@ export default function ProductOverrides() {
                                       }
                                     }
                                   }}
-                                  className={`w-20 px-2 py-1 text-xs font-semibold text-center rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-slate-400 ${
-                                    isDirty ? 'border-emerald-500' : 'border-slate-200 dark:border-slate-700'
+                                  className={`w-20 px-2 py-1 text-xs font-semibold text-center rounded-lg border bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-slate-400 ${
+                                    isDirty ? 'border-emerald-500' : 'border-slate-200 dark:border-white/[0.10]'
                                   }`}
                                 />
                                 {isDirty && (
@@ -761,7 +761,7 @@ export default function ProductOverrides() {
                                   <button
                                     title="Șterge promoția"
                                     onClick={() => handleDeletePromo(prod.id)}
-                                    className="w-6 h-6 inline-flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                                    className="w-6 h-6 inline-flex items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                                   >
                                     <X size={12} />
                                   </button>
@@ -773,7 +773,7 @@ export default function ProductOverrides() {
                                 <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200" title="Afișează pop-up la începerea comenzii">
                                   <input 
                                     type="checkbox" 
-                                    className="w-3 h-3 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400"
+                                    className="w-3 h-3 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400"
                                     checked={promoOverrides[prod.id]?.popupStart === true}
                                     onChange={async (e) => {
                                       const checked = e.target.checked;
@@ -809,7 +809,7 @@ export default function ProductOverrides() {
                         <label className="inline-flex items-center justify-center cursor-pointer">
                           <input 
                             type="checkbox" 
-                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                            className="w-4 h-4 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                             checked={!over.is_hidden} 
                             onChange={() => toggleTag(prod.id, 'hidden')} 
                           />
@@ -821,7 +821,7 @@ export default function ProductOverrides() {
                         <label className="inline-flex items-center justify-center cursor-pointer">
                           <input 
                             type="checkbox" 
-                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                            className="w-4 h-4 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                             checked={!!over.is_vegetarian} 
                             onChange={() => toggleTag(prod.id, 'veg')} 
                           />
@@ -833,7 +833,7 @@ export default function ProductOverrides() {
                         <label className="inline-flex items-center justify-center cursor-pointer">
                           <input 
                             type="checkbox" 
-                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                            className="w-4 h-4 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                             checked={!!over.is_spicy} 
                             onChange={() => toggleTag(prod.id, 'spicy')} 
                           />
@@ -845,7 +845,7 @@ export default function ProductOverrides() {
                         <label className="inline-flex items-center justify-center cursor-pointer" title="Afișează pe prima pagină">
                           <input 
                             type="checkbox" 
-                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-slate-900 focus:ring-slate-400 cursor-pointer" 
+                            className="w-4 h-4 rounded border-slate-300 dark:border-white/[0.14] text-slate-900 focus:ring-slate-400 cursor-pointer" 
                             checked={!!over.is_featured} 
                             onChange={() => toggleTag(prod.id, 'featured')} 
                           />
@@ -858,7 +858,7 @@ export default function ProductOverrides() {
                           <button 
                             title="Upload Poză Custom HD" 
                             onClick={() => handleImageUploadClick(prod.id)} 
-                            className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                            className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-600 dark:text-slate-300 transition-colors"
                           >
                             <Upload size={13} />
                           </button>
@@ -866,7 +866,7 @@ export default function ProductOverrides() {
                             <button 
                               title="Șterge Custom (Revine la Syrve)" 
                               onClick={() => deleteCustomImage(prod.id)} 
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-950/30 text-slate-500 hover:text-red-600 transition-colors"
+                              className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-red-50 dark:bg-white/[0.05] dark:hover:bg-red-950/30 text-slate-500 hover:text-red-600 transition-colors"
                             >
                               <RotateCcw size={13} />
                             </button>
@@ -912,7 +912,7 @@ export default function ProductOverrides() {
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none"
+              className="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#161618] text-slate-700 dark:text-slate-300 focus:outline-none"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -924,7 +924,7 @@ export default function ProductOverrides() {
           {totalPages > 1 && (
             <div className="flex items-center gap-1">
               <button
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-colors"
                 disabled={page === 1}
                 onClick={() => setPage(1)}
                 title="Prima pagină"
@@ -932,7 +932,7 @@ export default function ProductOverrides() {
                 «
               </button>
               <button
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-colors"
                 disabled={page === 1}
                 onClick={() => setPage((p) => p - 1)}
                 title="Pagina precedentă"
@@ -957,7 +957,7 @@ export default function ProductOverrides() {
                   </div>
                 ))}
               <button
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-colors"
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 title="Pagina următoare"
@@ -965,7 +965,7 @@ export default function ProductOverrides() {
                 ›
               </button>
               <button
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-colors"
                 disabled={page === totalPages}
                 onClick={() => setPage(totalPages)}
                 title="Ultima pagină"

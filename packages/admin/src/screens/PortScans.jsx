@@ -92,8 +92,8 @@ export default function PortScans() {
                   <tr
                     key={scan._id}
                     onClick={() => setExpandedId(isExpanded ? null : scan._id)}
-                    className={`border-b border-slate-100 dark:border-slate-800/50 transition-colors cursor-pointer ${
-                      isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
+                    className={`border-b border-slate-100 dark:border-white/[0.08] transition-colors cursor-pointer ${
+                      isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <td className="px-4 py-3 text-center text-slate-400 text-xs tabular-nums">
@@ -122,7 +122,7 @@ export default function PortScans() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium text-[10px] uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 font-medium text-[10px] uppercase">
                         {scan.posGateway || '—'}
                       </span>
                     </td>
@@ -143,11 +143,11 @@ export default function PortScans() {
 
                   {/* Expanded — full details */}
                   {isExpanded && (
-                    <tr key={`${scan._id}-expand`} className="bg-slate-50 dark:bg-slate-800/30">
+                    <tr key={`${scan._id}-expand`} className="bg-slate-50 dark:bg-white/[0.03]">
                       <td colSpan={10} className="px-6 py-5">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                           {/* COM Ports */}
-                          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                          <div className="bg-white dark:bg-[#161618] rounded-xl border border-slate-200 dark:border-white/[0.10] p-4">
                             <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
                               Porturi COM ({(scan.comPorts || []).length})
                             </h4>
@@ -158,7 +158,7 @@ export default function PortScans() {
                                 {(scan.comPorts || []).map((p, i) => {
                                   const isPos = p.path && scan.posPort && p.path.toUpperCase() === scan.posPort.toUpperCase();
                                   return (
-                                    <div key={i} className={`flex items-center justify-between p-2 rounded-lg text-xs ${isPos ? 'bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30' : 'bg-slate-50 dark:bg-slate-800/50'}`}>
+                                    <div key={i} className={`flex items-center justify-between p-2 rounded-lg text-xs ${isPos ? 'bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30' : 'bg-slate-50 dark:bg-white/[0.04]'}`}>
                                       <div>
                                         <span className="font-bold text-slate-700 dark:text-slate-300">{p.path}</span>
                                         {isPos && <span className="ml-2 px-2 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-bold">POS</span>}
@@ -172,7 +172,7 @@ export default function PortScans() {
                           </div>
 
                           {/* Printers */}
-                          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                          <div className="bg-white dark:bg-[#161618] rounded-xl border border-slate-200 dark:border-white/[0.10] p-4">
                             <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
                               Imprimante Instalate ({(scan.printers || []).length})
                             </h4>
@@ -183,7 +183,7 @@ export default function PortScans() {
                                 {(scan.printers || []).map((p, i) => {
                                   const isConfigured = scan.printerName && p.name && p.name.includes(scan.printerName.replace(/\s+Receipt\d*$/, ''));
                                   return (
-                                    <div key={i} className={`p-2 rounded-lg text-xs ${isConfigured ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-800/50'}`}>
+                                    <div key={i} className={`p-2 rounded-lg text-xs ${isConfigured ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-50 dark:bg-white/[0.04]'}`}>
                                       <div className="flex items-center justify-between">
                                         <span className="font-bold text-slate-700 dark:text-slate-300">{p.name}</span>
                                         {isConfigured && <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">CONFIGURAT</span>}
@@ -208,14 +208,14 @@ export default function PortScans() {
         </table>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 rounded-b-2xl">
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/[0.08] rounded-b-2xl">
           <div className="flex items-center gap-4 text-sm text-slate-500">
             <span className="flex items-center gap-2">
               Afișează
               <select
                 value={itemsPerPage}
                 onChange={e => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -236,7 +236,7 @@ export default function PortScans() {
                 { label: '»', action: () => setCurrentPage(totalPages),  disabled: currentPage === totalPages },
               ].map(btn => (
                 <button key={btn.label} onClick={btn.action} disabled={btn.disabled}
-                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}
+                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] cursor-pointer'}`}
                 >{btn.label}</button>
               ))}
             </div>

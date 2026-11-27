@@ -197,7 +197,7 @@ export default function Integrations() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative flex-1 min-w-[200px] max-w-[320px]">
           <input 
-            className="w-full pl-11 pr-16 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-shadow shadow-sm"
+            className="w-full pl-11 pr-16 py-2.5 bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.08] rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-shadow shadow-sm"
             placeholder="Caută integrare..." 
             value={search} 
             onChange={e => { setSearch(e.target.value); setPage(1); setSelected(new Set()); }} 
@@ -214,11 +214,11 @@ export default function Integrations() {
           <div className="flex items-center gap-3 bg-red-50 dark:bg-red-900/20 px-4 h-11 rounded-full border border-red-100 dark:border-red-900/50">
             <span className="text-red-600 dark:text-red-400 text-sm font-bold">{selected.size} selectate</span>
             <button className="px-4 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-all" onClick={bulkDelete}>Șterge ({selected.size})</button>
-            <button className="px-4 h-8 rounded-full bg-white/50 hover:bg-white dark:bg-slate-800/50 dark:hover:bg-slate-800 text-red-600 dark:text-red-400 text-xs font-bold transition-colors" onClick={() => setSelected(new Set())}>Deselectează</button>
+            <button className="px-4 h-8 rounded-full bg-white/50 hover:bg-white dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-red-600 dark:text-red-400 text-xs font-bold transition-colors" onClick={() => setSelected(new Set())}>Deselectează</button>
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <button className="px-5 h-11 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors flex items-center gap-2" onClick={importSyrve} title="Import Syrve">
+            <button className="px-5 h-11 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors flex items-center gap-2" onClick={importSyrve} title="Import Syrve">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               Import Syrve
             </button>
@@ -241,7 +241,7 @@ export default function Integrations() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04]">
                   <th className="px-4 py-3 w-12 text-center">
                     <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={allSel} onChange={toggleAll} />
                   </th>
@@ -254,12 +254,12 @@ export default function Integrations() {
                   <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Acțiuni</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/[0.08]">
                 {pageItems.map((integ, i) => {
                   const pm = providerMeta(integ.provider);
                   const st = STATUS_STYLE[integ.status] || STATUS_STYLE.pending;
                   return (
-                    <tr key={integ.id} className={`transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selected.has(integ.id) ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
+                    <tr key={integ.id} className={`transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.06] ${selected.has(integ.id) ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
                       <td className="px-4 py-3 text-center">
                         <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={selected.has(integ.id)} onChange={() => toggleOne(integ.id)} />
                       </td>
@@ -282,7 +282,7 @@ export default function Integrations() {
                       <td className="px-4 py-3">
                         {integ.brand_id ? (
                           <div className="flex items-center gap-2">
-                            <img src={`/brands/${integ.brand_id.toLowerCase()}-logo.png`} alt={integ.brand_id} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-white shadow-sm" onError={e => { e.target.style.display='none'; e.target.nextSibling.style.display='block'; }} />
+                            <img src={`/brands/${integ.brand_id.toLowerCase()}-logo.png`} alt={integ.brand_id} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-white/[0.10] bg-white shadow-sm" onError={e => { e.target.style.display='none'; e.target.nextSibling.style.display='block'; }} />
                             <span className="hidden text-xs font-bold text-slate-500 uppercase">{integ.brand_id}</span>
                           </div>
                         ) : <span className="text-slate-400">—</span>}
@@ -306,12 +306,12 @@ export default function Integrations() {
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Edit */}
                           <button title="Editează" onClick={() => openEdit(integ)}
-                            className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 transition-colors">
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-600 dark:text-slate-400 transition-colors">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                           </button>
                           {/* Test */}
                           <button title="Test conexiune" disabled={testing === integ.id} onClick={() => testConnection(integ.id)}
-                            className={`w-8 h-8 inline-flex items-center justify-center rounded-full transition-colors ${testing === integ.id ? 'bg-slate-100 text-slate-400 dark:bg-slate-800' : 'bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-900/20 dark:hover:bg-amber-900/40 dark:text-amber-500'}`}>
+                            className={`w-8 h-8 inline-flex items-center justify-center rounded-full transition-colors ${testing === integ.id ? 'bg-slate-100 text-slate-400 dark:bg-white/[0.05]' : 'bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-900/20 dark:hover:bg-amber-900/40 dark:text-amber-500'}`}>
                             {testing === integ.id
                               ? <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
                               : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="13 2 13 9 20 9"/><path d="M3 21L13 11 17 15 21 11M7 11L3 21"/></svg>
@@ -319,7 +319,7 @@ export default function Integrations() {
                           </button>
                           {/* Sync */}
                           <button title="Sincronizează meniu" disabled={syncing === integ.id} onClick={() => syncMenu(integ.id, integ.name)}
-                            className={`w-8 h-8 inline-flex items-center justify-center rounded-full transition-colors ${syncing === integ.id ? 'bg-slate-100 text-slate-400 dark:bg-slate-800' : 'bg-cyan-50 hover:bg-cyan-100 text-cyan-600 dark:bg-cyan-900/20 dark:hover:bg-cyan-900/40 dark:text-cyan-500'}`}>
+                            className={`w-8 h-8 inline-flex items-center justify-center rounded-full transition-colors ${syncing === integ.id ? 'bg-slate-100 text-slate-400 dark:bg-white/[0.05]' : 'bg-cyan-50 hover:bg-cyan-100 text-cyan-600 dark:bg-cyan-900/20 dark:hover:bg-cyan-900/40 dark:text-cyan-500'}`}>
                             {syncing === integ.id
                                ? <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
                                : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -357,18 +357,18 @@ export default function Integrations() {
             {(page-1)*PAGE_SIZE+1}–{Math.min(page*PAGE_SIZE, filtered.length)} din {filtered.length}
           </span>
           <div className="flex gap-1.5">
-            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===1} onClick={() => setPage(1)}>«</button>
-            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===1} onClick={() => setPage(p => p-1)}>‹</button>
+            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.12] disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===1} onClick={() => setPage(1)}>«</button>
+            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.12] disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===1} onClick={() => setPage(p => p-1)}>‹</button>
             {Array.from({ length: totalPages }, (_, k) => k+1)
               .filter(p => p===1 || p===totalPages || Math.abs(p-page)<=2)
               .map((p, idx, arr) => (
                 <React.Fragment key={`frag-${p}`}>
                   {idx>0 && arr[idx-1]!==p-1 && <span key={`e${p}`} className="px-2 py-1 text-slate-400">…</span>}
-                  <button key={p} className={`min-w-[32px] h-8 px-2 flex items-center justify-center rounded-full border font-bold transition-colors ${p === page ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'}`} onClick={() => setPage(p)}>{p}</button>
+                  <button key={p} className={`min-w-[32px] h-8 px-2 flex items-center justify-center rounded-full border font-bold transition-colors ${p === page ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.12]'}`} onClick={() => setPage(p)}>{p}</button>
                 </React.Fragment>
               ))}
-            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===totalPages} onClick={() => setPage(p => p+1)}>›</button>
-            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===totalPages} onClick={() => setPage(totalPages)}>»</button>
+            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.12] disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===totalPages} onClick={() => setPage(p => p+1)}>›</button>
+            <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.12] disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium" disabled={page===totalPages} onClick={() => setPage(totalPages)}>»</button>
           </div>
         </div>
       )}

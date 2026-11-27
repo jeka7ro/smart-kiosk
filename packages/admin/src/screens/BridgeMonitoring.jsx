@@ -419,7 +419,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
           <p className="text-xs text-slate-600 dark:text-slate-300">
             Comanda de restart prin internet nu poate ajunge la calculator deoarece procesul local nu este conectat la server.
           </p>
-          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs tabular-nums break-all select-all">
+          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.10] text-xs tabular-nums break-all select-all">
             {startCmd}
           </div>
           <p className="text-xs text-slate-500">
@@ -557,7 +557,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
           <p className="text-xs text-slate-600 dark:text-slate-300">
             Comanda pentru pornirea manuală a fost <b>copiată în clipboard</b>:
           </p>
-          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs tabular-nums break-all select-all font-mono">
+          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.10] text-xs tabular-nums break-all select-all font-mono">
             {startCmd}
           </div>
           <p className="text-xs text-slate-500">
@@ -1225,9 +1225,9 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
     const el = document.getElementById(`loc-card-${targetLoc.locationId}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('ring-4', 'ring-rose-500', 'ring-offset-4', 'dark:ring-offset-slate-900');
+      el.classList.add('ring-4', 'ring-rose-500', 'ring-offset-4', 'dark:ring-offset-[#161618]');
       setTimeout(() => {
-        el.classList.remove('ring-4', 'ring-rose-500', 'ring-offset-4', 'dark:ring-offset-slate-900');
+        el.classList.remove('ring-4', 'ring-rose-500', 'ring-offset-4', 'dark:ring-offset-[#161618]');
       }, 2500);
     }
   }, [sortedLocationKeys, computedLocations]);
@@ -1736,7 +1736,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
 
                 {/* Action Buttons: 8-column responsive grid */}
                 {/* Action Buttons: Unified Apple Control Center row */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.08]">
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 sm:gap-2">
                     {!loc.isBridgeUpToDate ? (
                       <button
@@ -2265,7 +2265,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                      <tr className="border-b border-slate-200 dark:border-white/[0.10] text-slate-500 dark:text-slate-400">
                         <th className="py-2 px-3 font-semibold">Nr.</th>
                         <th className="py-2 px-3 font-semibold">Data / Ora</th>
                         <th className="py-2 px-3 font-semibold">Locație</th>
@@ -2274,12 +2274,12 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                         <th className="py-2 px-3 font-semibold">Detalii</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.10]">
                       {shown.map((r, idx) => {
                         const sb = statusBadge(r.status);
                         const manual = isManual(r.source);
                         return (
-                          <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/30">
+                          <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-white/[0.08]">
                             <td className="py-2.5 px-3 text-slate-500">{idx + 1}</td>
                             <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatDateTime(r.requestedAt)}</td>
                             <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">{r.displayName || r.locationId}</td>
@@ -2305,7 +2305,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-slate-500 dark:text-slate-400">
                   <span>Afișate {shown.length} din {filtered.length} restartări</span>
                   {filtered.length > restartLogLimit && (
-                    <button type="button" onClick={() => setRestartLogLimit(l => l + 15)} className="px-4 py-1.5 whitespace-nowrap rounded-full font-bold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <button type="button" onClick={() => setRestartLogLimit(l => l + 15)} className="px-4 py-1.5 whitespace-nowrap rounded-full font-bold bg-slate-100 dark:bg-white/[0.09] hover:bg-slate-200 dark:hover:bg-white/[0.15] text-slate-700 dark:text-slate-200 cursor-pointer">
                       Arată mai multe
                     </button>
                   )}
@@ -2331,18 +2331,18 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-slate-200 dark:border-white/[0.10] text-slate-500 dark:text-slate-400">
                   <th className="py-2 px-3 font-semibold">Timp</th>
                   <th className="py-2 px-3 font-semibold">Locație</th>
                   <th className="py-2 px-3 font-semibold">Eveniment</th>
                   <th className="py-2 px-3 font-semibold">Detalii</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.10]">
                 {data.recentEvents.map(evt => {
                   const isErr = evt.type === 'DISCONNECT' || evt.type === 'TIMEOUT';
                   return (
-                    <tr key={evt.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/30">
+                    <tr key={evt.id} className="hover:bg-slate-50/60 dark:hover:bg-white/[0.08]">
                       <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {evt.dateTime}
                       </td>
@@ -2411,8 +2411,8 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
             </div>
 
             {/* Modal Quick Stats Cards */}
-            <div className="p-5 bg-slate-50/50 dark:bg-slate-900/30 border-b border-slate-100 dark:border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
+            <div className="p-5 bg-slate-50/50 dark:bg-[#161618]/30 border-b border-slate-100 dark:border-white/[0.10] grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] shadow-2xs">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Ultimul Semnal</span>
                 <span className="text-base font-bold text-slate-900 dark:text-white mt-1 block">
                   {signalStats.lastLatency !== null ? `${signalStats.lastLatency}ms` : '—'}
@@ -2428,7 +2428,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
+              <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] shadow-2xs">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Latență Medie</span>
                 <span className="text-base font-bold text-slate-900 dark:text-white mt-1 block">
                   {signalStats.avgLatency !== null ? `${signalStats.avgLatency}ms` : '—'}
@@ -2436,7 +2436,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 <span className="text-[10px] text-slate-400 font-medium">timp răspuns POS</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
+              <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] shadow-2xs">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Rată Succes</span>
                 <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">
                   {signalStats.successRate !== null ? `${signalStats.successRate}%` : '—'}
@@ -2444,7 +2444,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 <span className="text-[10px] text-slate-400 font-medium">fără pachete pierdute</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
+              <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] shadow-2xs">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Măsurători</span>
                 <span className="text-base font-bold text-blue-600 dark:text-blue-400 mt-1 block">
                   {signalStats.total}
@@ -2454,7 +2454,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
             </div>
 
             {/* Modal Actions Bar */}
-            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-3 bg-white dark:bg-slate-800">
+            <div className="px-5 py-3 border-b border-slate-100 dark:border-white/[0.10] flex items-center justify-between gap-3 bg-white dark:bg-[#1C1C1E]">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Ultimele măsurători înregistrate
               </span>
@@ -2472,7 +2472,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                   type="button"
                   onClick={() => fetchSignalLogs(signalModalLoc.locKey)}
                   disabled={loadingSignalLogs}
-                  className="p-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer disabled:opacity-50 transition-colors"
+                  className="p-1.5 rounded-full border border-slate-200 dark:border-white/[0.10] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.12] cursor-pointer disabled:opacity-50 transition-colors"
                   title="Reîmprospătează lista"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingSignalLogs ? 'animate-spin' : ''}`} />
@@ -2505,14 +2505,14 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 font-semibold">
+                      <tr className="border-b border-slate-200 dark:border-white/[0.10] text-slate-400 dark:text-slate-500 font-semibold">
                         <th className="py-2 px-3">Data / Ora</th>
                         <th className="py-2 px-3">Port</th>
                         <th className="py-2 px-3">Latență Răspuns</th>
                         <th className="py-2 px-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.10]">
                       {signalLogs.map(log => {
                         const dateFormatted = log.tested_at ? formatDateTime(log.tested_at) : '—';
                         const isFast = log.latency_ms !== null && log.latency_ms < 60;
@@ -2520,7 +2520,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                         const isSlow = log.latency_ms !== null && log.latency_ms > 150;
 
                         return (
-                          <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/30">
+                          <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.08]">
                             <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                               {dateFormatted}
                             </td>
@@ -2535,7 +2535,7 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
                                   }`}>
                                     {log.latency_ms} ms
                                   </span>
-                                  <div className="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                                  <div className="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-white/[0.09] overflow-hidden">
                                     <div 
                                       className={`h-full rounded-full ${
                                         isFast ? 'bg-emerald-500' : (isNormal ? 'bg-amber-500' : 'bg-rose-500')
@@ -2567,14 +2567,14 @@ export default function BridgeMonitoring({ backend = '', socket = null, kiosksLi
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+            <div className="p-4 bg-slate-50 dark:bg-[#161618]/40 border-t border-slate-100 dark:border-white/[0.10] flex items-center justify-between">
               <span className="text-[11px] text-slate-400">
                 Pachetele utilizează comanda standard ENQ (0x05) pe protocol serial Printec ECR v3.9.3.
               </span>
               <button
                 type="button"
                 onClick={() => setSignalModalLoc(null)}
-                className="px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600 cursor-pointer shadow-xs transition-colors"
+                className="px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.14] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.15] cursor-pointer shadow-xs transition-colors"
               >
                 Închide
               </button>

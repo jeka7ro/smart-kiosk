@@ -50,11 +50,11 @@ function OrderToastItem({ item, onDismiss, onOpenOrder }) {
       onClick={() => {
         if (onOpenOrder) onOpenOrder(order);
       }}
-      className="group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.18)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 cursor-pointer pointer-events-auto animate-in slide-in-from-top-3 fade-in select-none"
+      className="group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 text-slate-900 dark:text-white backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.18)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 cursor-pointer pointer-events-auto animate-in slide-in-from-top-3 fade-in select-none"
     >
       {/* Brand Logo in clean squircle */}
       <div 
-        className="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center p-1 shrink-0 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+        className="w-8 h-8 rounded-xl bg-white dark:bg-[#1C1C1E] flex items-center justify-center p-1 shrink-0 border border-slate-200/80 dark:border-white/[0.10] shadow-2xs"
       >
         <BrandLogo brandId={order.brand} size={20} />
       </div>
@@ -104,7 +104,7 @@ function OrderToastItem({ item, onDismiss, onOpenOrder }) {
           e.stopPropagation();
           onDismiss(id);
         }}
-        className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 ml-1 cursor-pointer"
+        className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors shrink-0 ml-1 cursor-pointer"
         title="Închide"
       >
         <X size={13} strokeWidth={2.2} />

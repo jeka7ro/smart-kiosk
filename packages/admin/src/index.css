@@ -119,6 +119,7 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
     border-radius: 22px;
     box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.24), 0 0 0 0.5px rgba(255, 255, 255, 0.7) inset;
+    overscroll-behavior: contain;
   }
 
   .dark .apple-modal {
@@ -223,6 +224,7 @@
     box-shadow: 0 2px 8px -1px rgba(0, 122, 255, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
     transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
+    touch-action: manipulation;
   }
   .apple-btn-primary:hover:not(:disabled) {
     background-color: var(--apple-blue-hover);
@@ -248,6 +250,7 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
+    touch-action: manipulation;
   }
   .apple-btn-secondary:hover:not(:disabled) {
     background: #FFFFFF;
@@ -299,6 +302,7 @@
   transition: all 0.18s cubic-bezier(0.32, 0.72, 0, 1);
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .dark .apple-segmented-item {
@@ -413,6 +417,7 @@
   transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   cursor: pointer;
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 
 .apple-glass-btn.apple-glass-btn-sm {
@@ -484,6 +489,7 @@
   cursor: pointer;
   flex-shrink: 0;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .apple-close-btn:hover {

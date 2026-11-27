@@ -101,7 +101,7 @@ export function CardBrandAvatar({ brand, cardNo, isNfc, cardBank }) {
   if (isMc) {
     networkMicroBadge = (
       <span
-        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-slate-950 rounded-[4px] ring-2 ring-white dark:ring-slate-900 shadow-xs flex items-center justify-center overflow-hidden pointer-events-none"
+        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-slate-950 rounded-[4px] ring-2 ring-white dark:ring-[#161618] shadow-xs flex items-center justify-center overflow-hidden pointer-events-none"
         title="Mastercard"
       >
         <svg width="15" height="9" viewBox="0 0 24 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -114,7 +114,7 @@ export function CardBrandAvatar({ brand, cardNo, isNfc, cardBank }) {
   } else if (isVisa) {
     networkMicroBadge = (
       <span
-        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-[#0c2054] rounded-[4px] ring-2 ring-white dark:ring-slate-900 shadow-xs flex items-center justify-center overflow-hidden px-0.5 pointer-events-none"
+        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-[#0c2054] rounded-[4px] ring-2 ring-white dark:ring-[#161618] shadow-xs flex items-center justify-center overflow-hidden px-0.5 pointer-events-none"
         title="Visa"
       >
         <svg width="14" height="5" viewBox="0 0 780 250" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -125,7 +125,7 @@ export function CardBrandAvatar({ brand, cardNo, isNfc, cardBank }) {
   } else if (isMaestro) {
     networkMicroBadge = (
       <span
-        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-slate-900 rounded-[4px] ring-2 ring-white dark:ring-slate-900 shadow-xs flex items-center justify-center overflow-hidden pointer-events-none"
+        className="absolute -bottom-1 -right-1 w-[19px] h-[13px] bg-slate-900 rounded-[4px] ring-2 ring-white dark:ring-[#161618] shadow-xs flex items-center justify-center overflow-hidden pointer-events-none"
         title="Maestro"
       >
         <svg width="15" height="9" viewBox="0 0 24 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -170,7 +170,7 @@ export function CardBrandAvatar({ brand, cardNo, isNfc, cardBank }) {
           </svg>
         </div>
       ) : (
-        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center shrink-0" title="Card bancar">
+        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-white/[0.10] shadow-xs flex items-center justify-center shrink-0" title="Card bancar">
           <CreditCard size={18} />
         </div>
       )}
@@ -1141,7 +1141,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                 </button>
                 <button
                   onClick={() => { setBankFilter('all'); setCurrentPage(1); }}
-                  className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-full bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/[0.10] hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Resetează filtru </button>
               </div>
@@ -1153,7 +1153,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
           <div className="apple-card overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
-                <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/80 dark:border-slate-700/60">
+                <tr className="bg-slate-50/70 dark:bg-white/[0.04] border-b border-slate-200/80 dark:border-white/[0.10]">
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 w-12">Nr. Crt.</th>
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Data / Ora</th>
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Brand / Locație</th>
@@ -1165,7 +1165,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Eroare</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
                 {paginated.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="px-6 py-12 text-center text-slate-400">
@@ -1187,7 +1187,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                   const order = getOrderForLog(log);
                   const meta = extractPosMeta(log);
                   return (
-                    <tr key={log._id} onClick={() => onGoToOrder && order && onGoToOrder(order._id)} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer">
+                    <tr key={log._id} onClick={() => onGoToOrder && order && onGoToOrder(order._id)} className="hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
                       <td className="px-4 py-3 text-sm font-medium text-slate-500">
                         {(currentPage - 1) * itemsPerPage + idx + 1}
                       </td>
@@ -1211,7 +1211,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                             ) : <span className="text-slate-400">—</span>;
                           })()}
                           <div className="flex flex-wrap items-center gap-1">
-                            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-400">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] text-[10px] font-bold text-slate-600 dark:text-slate-400">
                               {log.locationName || (log.locationId === 'cluj1' ? 'SmashMe Cluj' : (log.locationId === 'cluj2' ? 'SmashMe Cluj 2' : (log.locationId === 'sm-brasov' ? 'SmashMe Brașov' : (log.locationId || 'Locație necunoscută'))))}
                             </span>
                           </div>
@@ -1271,9 +1271,9 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                             <div className="flex flex-col gap-4 text-left mt-2">
                               <p className="text-slate-600 dark:text-slate-300">Comanda a fost trimisă cu succes în iiko.</p>
                               {iikoId && (
-                                <div className="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/50 flex flex-col gap-1.5 mt-1">
+                                <div className="bg-slate-50 dark:bg-[#161618]/50 p-2.5 rounded-lg border border-slate-200 dark:border-white/[0.10] flex flex-col gap-1.5 mt-1">
                                   <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">ID Comandă iiko</span>
-                                  <div className="flex items-center justify-between gap-2 bg-white dark:bg-slate-950 px-2 py-1.5 rounded border border-slate-200 dark:border-slate-800">
+                                  <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#0B0B0D] px-2 py-1.5 rounded border border-slate-200 dark:border-white/[0.08]">
                                     <span className="font-semibold text-[11px] text-slate-700 dark:text-slate-300 overflow-hidden text-ellipsis whitespace-nowrap">
                                       {iikoId}
                                     </span>
@@ -1351,7 +1351,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                                     {isCancelled ? 'Detalii anulare comandă:' : (isTimeout ? 'Detalii timeout POS:' : 'Detaliu eroare POS:')}
                                   </p>
                                   <div className={`${isCancelled
-                                    ? 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
+                                    ? 'bg-slate-100 dark:bg-white/[0.06] border-slate-200 dark:border-white/[0.10]'
                                     : (isTimeout
                                       ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/50'
                                       : 'bg-red-50 dark:bg-red-950/30 border-red-100 dark:border-red-900/50')
@@ -1395,14 +1395,14 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
             </table>
 
             {/* Pagination */}
-            <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 rounded-b-2xl">
+            <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/[0.08] rounded-b-2xl">
               <div className="flex items-center gap-4 text-sm text-slate-500">
                 <span className="flex items-center gap-2">
                   Afișează
                   <select
                     value={itemsPerPage}
                     onChange={e => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                    className="bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value={10}>10</option>
                     <option value={15}>15</option>
@@ -1423,7 +1423,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                     { label: '»', action: () => setCurrentPage(totalPages), disabled: currentPage === totalPages },
                   ].map(btn => (
                     <button key={btn.label} onClick={btn.action} disabled={btn.disabled}
-                      className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}
+                      className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] cursor-pointer'}`}
                     >{btn.label}</button>
                   ))}
                 </div>
@@ -1536,7 +1536,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
           </div>
 
           {/* 2. Visual Multi-Segment Distribution Bar */}
-          <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#161618] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BarChart3 size={18} className="text-blue-600 dark:text-blue-400" />
@@ -1551,7 +1551,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
 
             {/* The 3D multi-color segmented progress bar */}
             {bankStats.totalVol > 0 ? (
-              <div className="w-full h-4 sm:h-5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex shadow-inner p-0.5 border border-slate-200/50 dark:border-slate-700/50">
+              <div className="w-full h-4 sm:h-5 rounded-full bg-slate-100 dark:bg-white/[0.05] overflow-hidden flex shadow-inner p-0.5 border border-slate-200/50 dark:border-white/[0.10]">
                 {bankStats.list.map(b => {
                   const pct = (b.volume / bankStats.totalVol) * 100;
                   if (pct < 0.3) return null;
@@ -1591,7 +1591,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                       setActiveTab('logs');
                       setCurrentPage(1);
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer hover:scale-[1.02] shadow-2xs group"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer hover:scale-[1.02] shadow-2xs group"
                   >
                     <BankLogo bankId={b.id} bank={b} size={22} className="shrink-0" />
                     <span>{b.shortName}</span>
@@ -1608,7 +1608,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
           </div>
 
           {/* 3. Rețele Carduri (Mastercard vs. Visa vs. Maestro vs. Altele) */}
-          <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#161618] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PieChart size={18} className="text-amber-500" />
@@ -1670,7 +1670,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                   data: bankStats.networkStats?.other,
                   color: '#64748b',
                   avatar: (
-                    <div className="w-8 h-5 rounded bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-5 rounded bg-slate-200 dark:bg-white/[0.09] text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0">
                       <CreditCard size={12} />
                     </div>
                   )
@@ -1680,7 +1680,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                 const vol = net.data?.volume || 0;
                 const pct = bankStats.totalCount > 0 ? ((count / bankStats.totalCount) * 100).toFixed(1) : '0';
                 return (
-                  <div key={net.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+                  <div key={net.id} className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.10]">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         {net.avatar}
@@ -1726,7 +1726,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                 return (
                   <div
                     key={b.id}
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative group"
+                    className="bg-white dark:bg-[#161618] rounded-2xl border border-slate-200 dark:border-white/[0.08] p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative group"
                   >
                     {/* Top bank badge / rank */}
                     <div className="flex items-center justify-between">
@@ -1739,7 +1739,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                             </h4>
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300">
                               {b.shortName}
                             </span>
                             <span className="text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
@@ -1764,7 +1764,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                     </div>
 
                     {/* Middle: Volume and Metrics */}
-                    <div className="my-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-3 gap-2 text-center">
+                    <div className="my-3 pt-3 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-3 gap-2 text-center">
                       <div className="flex flex-col">
                         <span className="text-[10px] font-bold uppercase text-slate-400">Volum</span>
                         <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5">
@@ -1786,7 +1786,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                     </div>
 
                     {/* Relative volume progress bar */}
-                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
+                    <div className="w-full bg-slate-100 dark:bg-white/[0.05] h-1.5 rounded-full overflow-hidden mb-3">
                       <div
                         className="h-full rounded-full transition-all duration-500"
                         style={{
@@ -1803,7 +1803,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                         setActiveTab('logs');
                         setCurrentPage(1);
                       }}
-                      className="w-full py-2 px-3 rounded-full bg-slate-50 hover:bg-blue-50 dark:bg-slate-800/60 dark:hover:bg-blue-950/40 text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700/80 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer group-hover:border-blue-300 dark:group-hover:border-blue-700"
+                      className="w-full py-2 px-3 rounded-full bg-slate-50 hover:bg-blue-50 dark:bg-white/[0.05] dark:hover:bg-blue-950/40 text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 border border-slate-200 dark:border-white/[0.10] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer group-hover:border-blue-300 dark:group-hover:border-blue-700"
                     >
                       <span>Vezi tranzacțiile în Jurnal</span>
                       <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
@@ -1815,8 +1815,8 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
           </div>
 
           {/* 5. Tabel Comparativ Bănci */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#161618] rounded-2xl shadow-xs border border-slate-200 dark:border-white/[0.08] overflow-hidden">
+            <div className="p-4 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Clasament Detaliat Bănci Emitente
               </h4>
@@ -1827,7 +1827,7 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[700px]">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="px-4 py-3 w-12 text-center">#</th>
                     <th className="px-4 py-3">Bancă Emitentă</th>
                     <th className="px-4 py-3 text-right">Tranzacții</th>
@@ -1838,14 +1838,14 @@ export default function PosLogs({ orders = [], onGoToOrder }) {
                     <th className="px-4 py-3 text-center w-28">Acțiune</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08] text-xs">
                   {bankStats.list.map((b, idx) => {
                     const countPct = bankStats.totalCount > 0 ? ((b.count / bankStats.totalCount) * 100).toFixed(1) : '0';
                     const volPct = bankStats.totalVol > 0 ? ((b.volume / bankStats.totalVol) * 100).toFixed(1) : '0';
                     const avg = b.count > 0 ? (b.volume / b.count).toFixed(2) : '0.00';
 
                     return (
-                      <tr key={b.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                      <tr key={b.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors">
                         <td className="px-4 py-3 font-black text-slate-400 text-center">
                           {idx + 1}
                         </td>

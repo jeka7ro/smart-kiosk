@@ -640,15 +640,15 @@ export default function WindowsRemoteModal({
           <div className="p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
             {/* Coloana Stânga: Folderele din Windows */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
-                <div className="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.10] overflow-hidden bg-slate-50/60 dark:bg-white/[0.04]">
+                <div className="px-3.5 py-2.5 bg-slate-100 dark:bg-white/[0.05] border-b border-slate-200 dark:border-white/[0.10] flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
                     <HardDrive className="w-4 h-4 text-indigo-500" />
                     <span>C:\SmartKiosk</span>
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400">{files.length} fișiere</span>
                 </div>
-                <div className="divide-y divide-slate-200/60 dark:divide-slate-700/50 max-h-64 overflow-y-auto">
+                <div className="divide-y divide-slate-200/60 dark:divide-white/[0.10] max-h-64 overflow-y-auto">
                   {files.map(f => {
                     const canRun = !f.isDir && isRunnableFile(f.name);
                     const isThisRunning = runningFile === `smartkiosk:${f.name}`;
@@ -662,7 +662,7 @@ export default function WindowsRemoteModal({
                         className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                           selectedFile === f.name
                             ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold'
-                            : 'hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            : 'hover:bg-white dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -696,8 +696,8 @@ export default function WindowsRemoteModal({
               </div>
 
               {/* Startup Folder Windows */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
-                <div className="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.10] overflow-hidden bg-slate-50/60 dark:bg-white/[0.04]">
+                <div className="px-3.5 py-2.5 bg-slate-100 dark:bg-white/[0.05] border-b border-slate-200 dark:border-white/[0.10] flex items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate flex items-center gap-1.5" title="C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup">
                     <FolderOpen className="w-3.5 h-3.5 text-[#007AFF] shrink-0" />
                     <span>Windows Startup (Autostart)</span>
@@ -714,7 +714,7 @@ export default function WindowsRemoteModal({
                   {startupFiles.map((sf, idx) => {
                     const isThisRunning = runningFile === `startup:${sf.name}`;
                     return (
-                      <div key={idx} className="flex items-center justify-between gap-2 py-1.5 px-2 rounded bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/60">
+                      <div key={idx} className="flex items-center justify-between gap-2 py-1.5 px-2 rounded bg-white dark:bg-[#161618] border border-slate-200/70 dark:border-white/[0.10]">
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">{sf.name}</span>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">La Boot</span>
@@ -763,7 +763,7 @@ export default function WindowsRemoteModal({
                     <select
                       value={quickPort}
                       onChange={(e) => setQuickPort(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-xs font-bold text-slate-800 dark:text-slate-100"
                     >
                       {['COM1', 'COM2', 'COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9'].map(p => (
                         <option key={p} value={p}>{p}</option>
@@ -775,7 +775,7 @@ export default function WindowsRemoteModal({
                     <select
                       value={quickGateway}
                       onChange={(e) => setQuickGateway(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-xs font-bold text-slate-800 dark:text-slate-100"
                     >
                       <option value="raiffeisen">Raiffeisen / Verifone (COM)</option>
                       <option value="viva">Viva Wallet (LAN/IP)</option>
@@ -787,14 +787,14 @@ export default function WindowsRemoteModal({
                       type="text"
                       value={quickPrinter}
                       onChange={(e) => setQuickPrinter(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-xs font-bold text-slate-800 dark:text-slate-100"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Editor Fișier Selectat */}
-              <div className="flex-1 flex flex-col rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-950">
+              <div className="flex-1 flex flex-col rounded-xl border border-slate-200 dark:border-white/[0.10] overflow-hidden bg-slate-950">
                 <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
                   <span className="text-xs font-mono font-bold text-amber-300">
                     C:\SmartKiosk\{selectedFile}
@@ -1045,7 +1045,7 @@ export default function WindowsRemoteModal({
                 <button
                   type="button"
                   onClick={handleCopyBridgeLogs}
-                  className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors"
                   title="Copiază tot jurnalul POS Bridge în clipboard"
                 >
                   {copiedBridgeLogs ? (
@@ -1063,7 +1063,7 @@ export default function WindowsRemoteModal({
                 <button
                   type="button"
                   onClick={() => handleSelectFile('pos-bridge.log')}
-                  className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Actualizează Log</span>

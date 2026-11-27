@@ -1,5 +1,29 @@
 # Jurnal de modificări — Smart Kiosk (Antigravity ↔ Paperclip)
 
+### 2026-11-27 12:46 — Fix Complet P0 + P1 (Crash-uri, Polling Leak, Dark Mode Neutru & Igienă iPad/Safari — 100% Weekend-Safe POS/Kiosk)
+- **Autor:** Antigravity
+- **Ce s-a făcut:**
+  - **P0 — Restaurare fișiere afectate local:** Restaurat `packages/backend/src/services/voucherService.js` din `HEAD` (`18e17a6`) și refăcut istoricul complet al `.agents/CHANGELOG.md` (1024+ linii).
+  - **P0 — Fix crash-uri reale & memory leak:**
+    - `packages/kiosk/src/components/ManagerPortalModal.jsx`: corectat `ReactDOM.createPortal` → `createPortal` (prevenea `ReferenceError` la anularea comenzii din portalul manager) + corectat `BRAND_LOGOS` (`pokiwoki`, `sushimaster`, `ikura`, `lovesushi`, `welovesushi`). Zero modificări pe fluxul clienților sau POS.
+    - `packages/admin/src/App.jsx`: definit `fetchBridgeSummary` (`useCallback`, păstrând fallback-ul `v7ws` intact pentru siguranța weekendului), reparat `onCompleteUpdate={() => fetchBridgeSummary()}` (era `ReferenceError`), și adăugat `clearInterval(bridgePoll)` în cleanup-ul `useEffect`.
+  - **P1 — Apple HIG Dark Mode neutru & Igienă iPad/Safari (doar `packages/admin`):**
+    - `packages/admin/src/index.css`: adăugat `overscroll-behavior: contain` pe `.apple-modal` și `touch-action: manipulation` pe `.apple-btn-primary`, `.apple-btn-secondary`, `.apple-segmented-item`, `.apple-glass-btn`, `.apple-close-btn`.
+    - `packages/admin/src/components/DashboardCharts3D.jsx` (`TopProductsChart3D`) + 20 de ecrane/componente Admin: eliminate 100% suprafețele/bordurile albăstrii `dark:*-slate-*` și clasele invalide `dark:bg-slate-750/850` (466 linii total), înlocuite cu neutral dark Apple (`#161618`, `#1C1C1E`, `white/[0.04..0.15]`), plus butoanele active preset footer în Apple Blue `#007AFF`.
+  - **Siguranță POS/Kiosk:** 0 linii modificate în `packages/pos-bridge`, `verifoneSerialService.js`, `raiffeisenEcrService.js`, rutele backend comenzi/plăți/Syrve sau ecranele de comandă/plată client de pe Kiosk.
+- **Fișiere:** `packages/kiosk/src/components/ManagerPortalModal.jsx`, `packages/admin/src/App.jsx`, `packages/admin/src/index.css`, `packages/admin/src/components/DashboardCharts3D.jsx`, 19 ecrane/componente din `packages/admin/src/`, `packages/backend/src/services/voucherService.js` (restaurat la `HEAD`), `.agents/CHANGELOG.md`
+- **Ramură / Commit:** Local pe `main` (nepublicat — fără `git push`)
+- **Build / Teste:** Diff POS/Kiosk checkout/Backend core = `0` linii ✓; `node -c` 49/49 fișiere backend + pos-bridge ✓; `vite build` Admin (2.82s) ✓; `vite build` Kiosk (1.04s) ✓; AST scan 71/71 fișiere JSX/JS = `0` identificatori nedefiniți reali ✓; `0` suprafețe/borduri `dark:*-slate-*` rămase în Admin ✓.
+
+### 2026-11-27 12:31 — Instalare Reguli & Skill-uri Curate în `.agents/` + Check-up Complet
+- **Autor:** Antigravity
+- **Ce s-a făcut:** Adăugat strict fișiere Markdown de ghidaj AI în `.agents/` (0 modificări în codul aplicației):
+  - **Reguli `always_on`:** `.agents/rules/karpathy-guidelines.md` (4 principii Karpathy) și `.agents/rules/verification-gate.md` (verificare proaspătă înainte de „gata”, regula 3-Fix Limit, audit pre-push).
+  - **Skill-uri `on-demand`:** `.agents/skills/apple-design/SKILL.md`, `.agents/skills/web-ui-guidelines/SKILL.md`, `.agents/skills/webapp-testing/SKILL.md`, `.agents/skills/systematic-debugging/SKILL.md`.
+- **Fișiere:** `.agents/rules/karpathy-guidelines.md`, `.agents/rules/verification-gate.md`, `.agents/skills/apple-design/SKILL.md`, `.agents/skills/web-ui-guidelines/SKILL.md`, `.agents/skills/webapp-testing/SKILL.md`, `.agents/skills/systematic-debugging/SKILL.md`, `.agents/CHANGELOG.md`
+- **Ramură / Commit:** Local pe `main` (fără `git push`)
+- **Build / Teste:** Validare YAML `.agents/`, `node -c` backend + pos-bridge, `vite build` admin & kiosk, verificare live Render.
+
 ### 2026-11-25 23:27 — Fix Opt-In `brandIds` / `matchesBrand` în Backend Vouchere + Commit & Push pe `main` (`voucherService.js`, `routes/vouchers.js`)
 - **Autor:** Antigravity
 - **Ce s-a făcut:**

@@ -103,7 +103,7 @@ export default function OrdersNotificationBell({
         className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all relative ${
           isOpen
             ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-400 text-blue-600 dark:text-blue-400 shadow-sm'
-            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'
+            : 'border-slate-200 dark:border-white/[0.10] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-400'
         }`}
       >
         <Bell className="w-5 h-5" />
@@ -127,11 +127,11 @@ export default function OrdersNotificationBell({
       {/* ── Dropdown Panel (Apple iOS Luxury Glass) ── */}
       {isOpen && (
         <div 
-          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[5.25rem] sm:top-12 z-50 w-auto sm:w-[390px] max-w-none sm:max-w-[calc(100vw-2rem)] rounded-3xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-slate-900/20 dark:shadow-black/60 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-200"
+          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[5.25rem] sm:top-12 z-50 w-auto sm:w-[390px] max-w-none sm:max-w-[calc(100vw-2rem)] rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 text-slate-900 dark:text-white backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-2xl shadow-slate-900/20 dark:shadow-black/60 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-200"
           style={{ maxHeight: 'calc(100vh - 6.5rem)' }}
         >
           {/* Header Panel */}
-          <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
+          <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03] shrink-0">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">
@@ -162,7 +162,7 @@ export default function OrdersNotificationBell({
           </div>
 
           {/* Lista de comenzi recente */}
-          <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 p-2 space-y-1 flex-1">
+          <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.08] p-2 space-y-1 flex-1">
             {recentOrders.length === 0 ? (
               <div className="py-10 text-center text-slate-400 text-xs">
                 Nu există comenzi recente în sistem.
@@ -186,11 +186,11 @@ export default function OrdersNotificationBell({
                       setIsOpen(false);
                       onOpenOrder(order);
                     }}
-                    className="p-3 rounded-2xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-all cursor-pointer group flex items-start gap-3 select-none"
+                    className="p-3 rounded-2xl hover:bg-slate-100/80 dark:hover:bg-white/[0.06] transition-all cursor-pointer group flex items-start gap-3 select-none"
                   >
                     {/* Brand Logo */}
                     <div 
-                      className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center p-0.5 shrink-0 shadow-xs mt-0.5"
+                      className="w-9 h-9 rounded-xl bg-white dark:bg-[#1C1C1E] flex items-center justify-center p-0.5 shrink-0 shadow-xs mt-0.5"
                       style={{ border: `1.5px solid ${brandColor}` }}
                     >
                       <BrandLogo brandId={order.brand} size={22} />
@@ -259,14 +259,14 @@ export default function OrdersNotificationBell({
           </div>
 
           {/* Footer Panel */}
-          <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 shrink-0">
+          <div className="p-3 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.04] shrink-0">
             <button
               type="button"
               onClick={() => {
                 setIsOpen(false);
                 onViewAllOrders();
               }}
-              className="w-full py-2 px-4 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-1.5 shadow-xs"
+              className="w-full py-2 px-4 rounded-full bg-white dark:bg-[#1C1C1E] hover:bg-slate-100 dark:hover:bg-white/[0.12] text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-white/[0.10] transition-all flex items-center justify-center gap-1.5 shadow-xs"
             >
               <span>Vezi toate comenzile</span>
               <ExternalLink size={12} />

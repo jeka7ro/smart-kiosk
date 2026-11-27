@@ -3355,7 +3355,7 @@ export function TopProductsChart3D({
                       isFirst
                         ? 'bg-gradient-to-b from-amber-500/10 via-amber-500/[0.04] to-transparent border-amber-400/60 dark:border-amber-500/40 shadow-xs'
                         : isSecond
-                        ? 'bg-gradient-to-b from-slate-200/50 via-slate-100/15 to-transparent dark:from-slate-800/40 border-slate-300 dark:border-slate-700'
+                        ? 'bg-gradient-to-b from-slate-200/50 via-slate-100/15 to-transparent dark:from-white/[0.06] dark:via-white/[0.02] border-slate-300 dark:border-white/[0.10]'
                         : 'bg-gradient-to-b from-amber-700/10 via-amber-700/[0.04] to-transparent dark:from-amber-900/20 border-amber-700/30 dark:border-amber-800/40'
                     }`}
                   >
@@ -3373,7 +3373,7 @@ export function TopProductsChart3D({
                       </span>
 
                       {/* Brand Avatar */}
-                      <BrandLogo brandId={prod.brand} size={32} className="shadow-sm shrink-0 border border-slate-200/80 dark:border-slate-700/80" />
+                      <BrandLogo brandId={prod.brand} size={32} className="shadow-sm shrink-0 border border-slate-200/80 dark:border-white/[0.10]" />
                     </div>
 
                     {/* Product Media & Title */}
@@ -3382,12 +3382,12 @@ export function TopProductsChart3D({
                         <img 
                           src={prod.imageUrl} 
                           alt={prod.name}
-                          className="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm shrink-0 bg-white"
+                          className="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-white/[0.10] shadow-sm shrink-0 bg-white"
                           onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
                         <div 
-                          className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center p-1 border shadow-xs shrink-0"
+                          className="w-12 h-12 rounded-2xl bg-white dark:bg-[#161618] flex items-center justify-center p-1 border shadow-xs shrink-0"
                           style={{ borderColor: `${brandColor}50` }}
                         >
                           <BrandLogo brandId={prod.brand} size={28} />
@@ -3405,7 +3405,7 @@ export function TopProductsChart3D({
                     </div>
 
                     {/* Metric Values & Mini Bar */}
-                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
+                    <div className="pt-2 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between">
                       <span className="text-xs font-black text-slate-900 dark:text-white">
                         {formatThousands(prod.revenue)} <span className="text-[10px] font-bold text-slate-400">lei</span>
                       </span>
@@ -3424,7 +3424,7 @@ export function TopProductsChart3D({
             <div className="pt-2 flex justify-center">
               <button
                 onClick={() => setIsExpanded(true)}
-                className="px-6 py-2.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500 hover:border-amber-500 transition-all shadow-xs flex items-center gap-2 border border-slate-200/80 dark:border-slate-700 cursor-pointer group"
+                className="px-6 py-2.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500 hover:border-amber-500 transition-all shadow-xs flex items-center gap-2 border border-slate-200/80 dark:border-white/[0.10] cursor-pointer group"
               >
                 <span>Extinde clasament complet ({topProducts.length} produse)</span>
                 <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
@@ -3433,7 +3433,7 @@ export function TopProductsChart3D({
           ) : (
             <div className="space-y-4 pt-1">
               {/* ── Complete Ranking List with 3D Liquid Apple Progress Bars ── */}
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-slate-100 dark:divide-white/[0.08]">
                 {displayedProducts.map((prod, index) => {
                   const rank = index + 1;
                   const val = metricMode === 'revenue' ? prod.revenue : prod.quantity;
@@ -3450,7 +3450,7 @@ export function TopProductsChart3D({
                       className={`py-3 px-2 rounded-2xl transition-all duration-200 cursor-pointer group flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none ${
                         isSelected
                           ? 'bg-amber-500/10 ring-1 ring-amber-500/40'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                          : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
                       }`}
                       title={`Click pentru a filtra comenzile cu ${prod.name}`}
                     >
@@ -3464,7 +3464,7 @@ export function TopProductsChart3D({
                             ? 'bg-slate-400 text-white'
                             : rank === 3
                             ? 'bg-amber-700 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                            : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'
                         }`}>
                           {rank}
                         </span>
@@ -3474,12 +3474,12 @@ export function TopProductsChart3D({
                           <img 
                             src={prod.imageUrl} 
                             alt={prod.name}
-                            className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs shrink-0 bg-white"
+                            className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-white/[0.10] shadow-xs shrink-0 bg-white"
                             onError={(e) => { e.target.style.display = 'none'; }}
                           />
                         ) : (
                           <div 
-                            className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center p-0.5 border shadow-xs shrink-0"
+                            className="w-9 h-9 rounded-xl bg-white dark:bg-[#161618] flex items-center justify-center p-0.5 border shadow-xs shrink-0"
                             style={{ borderColor: `${brandColor}40` }}
                           >
                             <BrandLogo brandId={prod.brand} size={20} />
@@ -3504,7 +3504,7 @@ export function TopProductsChart3D({
                       <div className="flex items-center gap-3 sm:w-1/2 justify-end">
                         {/* 3D Liquid Apple Capsule Bar */}
                         <div 
-                          className="relative flex-1 h-3 rounded-full bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/80 dark:border-white/10 overflow-hidden shrink-0"
+                          className="relative flex-1 h-3 rounded-full bg-slate-100 dark:bg-white/[0.06] p-0.5 border border-slate-200/80 dark:border-white/10 overflow-hidden shrink-0"
                           style={{
                             boxShadow: 'inset 0 1.5px 3px rgba(0,0,0,0.2)'
                           }}
@@ -3547,7 +3547,7 @@ export function TopProductsChart3D({
               <div className="pt-2 flex justify-center">
                 <button
                   onClick={() => setIsExpanded(false)}
-                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shadow-xs flex items-center gap-2 border border-slate-200/80 dark:border-slate-700 cursor-pointer group"
+                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-all shadow-xs flex items-center gap-2 border border-slate-200/80 dark:border-white/[0.10] cursor-pointer group"
                 >
                   <span>Restrânge clasamentul</span>
                   <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" />

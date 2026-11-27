@@ -370,14 +370,14 @@ export default function Promotions() {
 
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nume Afișat pe Roată {editingSlice.type === 'product' && <span className="normal-case opacity-70 ml-1 font-medium">(completat automat)</span>}</label>
-                <input type="text" value={editingSlice.name} onChange={e => setEditingSlice({...editingSlice, name: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-medium transition-shadow" />
+                <input type="text" value={editingSlice.name} onChange={e => setEditingSlice({...editingSlice, name: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-medium transition-shadow" />
               </div>
 
               <div className="space-y-2">
                 <div className="flex gap-4">
                   <div className="flex-1 space-y-2">
                     <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Background (Hex)</label>
-                    <input type="text" value={editingSlice.bg} onChange={e => setEditingSlice({...editingSlice, bg: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium transition-shadow uppercase" placeholder="#ff0000" />
+                    <input type="text" value={editingSlice.bg} onChange={e => setEditingSlice({...editingSlice, bg: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium transition-shadow uppercase" placeholder="#ff0000" />
                   </div>
                   <div className="w-16 flex flex-col justify-end pb-1">
                     <input type="color" value={editingSlice.bg} onChange={e => setEditingSlice({...editingSlice, bg: e.target.value})} className="w-full h-10 p-0 border-0 rounded-lg cursor-pointer bg-transparent overflow-hidden" />
@@ -388,20 +388,20 @@ export default function Promotions() {
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Șansă Câștig (%) - Probabilitate</label>
                 <div className="relative">
-                  <input type="number" min="0" max="100" value={editingSlice.probability} onChange={e => setEditingSlice({...editingSlice, probability: Number(e.target.value)})} className="w-full pl-4 pr-10 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-bold text-lg transition-shadow" />
+                  <input type="number" min="0" max="100" value={editingSlice.probability} onChange={e => setEditingSlice({...editingSlice, probability: Number(e.target.value)})} className="w-full pl-4 pr-10 h-12 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-bold text-lg transition-shadow" />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Imagine Premiu (URL)</label>
-                <input type="text" value={editingSlice.image} onChange={e => setEditingSlice({...editingSlice, image: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-medium transition-shadow text-sm" placeholder="https://...png" />
+                <input type="text" value={editingSlice.image} onChange={e => setEditingSlice({...editingSlice, image: e.target.value})} className="w-full px-4 h-12 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none font-medium transition-shadow text-sm" placeholder="https://...png" />
                 <p className="text-xs text-slate-500 m-0">Avatar mic renderizat pe roată (opțional)</p>
               </div>
             </div>
 
-            <div className="px-8 py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-end gap-3">
-              <button className="px-6 h-11 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors" onClick={closeSliceModal}>Anulează</button>
+            <div className="px-8 py-5 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] flex justify-end gap-3">
+              <button className="px-6 h-11 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-white/[0.09] dark:hover:bg-white/[0.15] text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors" onClick={closeSliceModal}>Anulează</button>
               <button className="px-8 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all" onClick={saveSlice}>Gata</button>
             </div>
           </div>

@@ -778,6 +778,29 @@ export default function AdminApp() {
     localStorage.setItem('admin-theme', theme);
   }, [theme]);
 
+  /* ─── Bridge Monitoring Fetch (ttut + legacy v7ws fallback) ────── */
+  const fetchBridgeSummary = useCallback(() => {
+    Promise.all([
+      fetch('https://smart-kiosk-ttut.onrender.com/api/bridge-monitoring/status', {
+        headers: { 'x-api-key': 'sk-live-2024-secure' }
+      }).then(r => r.json()).catch(() => null),
+      fetch('https://smart-kiosk-v7ws.onrender.com/api/bridge-monitoring/status', {
+        headers: { 'x-api-key': 'sk-live-2024-secure' }
+      }).then(r => r.json()).catch(() => null)
+    ]).then(([tt, legacy]) => {
+      if (!tt && !legacy) return;
+      const merged = tt ? { ...tt, locations: { ...(tt.locations || {}) } } : { locations: {} };
+      if (legacy?.locations) {
+        for (const [k, loc] of Object.entries(legacy.locations)) {
+          if (loc.isBridgeOnline && (!merged.locations[k] || !merged.locations[k].isBridgeOnline)) {
+            merged.locations[k] = { ...merged.locations[k], ...loc, isBridgeOnline: true, status: 'online' };
+          }
+        }
+      }
+      if (merged?.locations) setBridgeSummary(merged);
+    }).catch(() => { });
+  }, []);
+
   /* ─── Socket.IO (Primary + Localhost Fallback) ────── */
   useEffect(() => {
     const handleIncomingOrder = (order) => {
@@ -921,29 +944,8 @@ export default function AdminApp() {
     const livePoll = setInterval(fetchLiveKiosks, 15000);
 
     // Initial bridge monitoring fetch + 15s poll (combina ttut + legacy v7ws)
-    const fetchBridgeStatus = () => {
-      Promise.all([
-        fetch('https://smart-kiosk-ttut.onrender.com/api/bridge-monitoring/status', {
-          headers: { 'x-api-key': 'sk-live-2024-secure' }
-        }).then(r => r.json()).catch(() => null),
-        fetch('https://smart-kiosk-v7ws.onrender.com/api/bridge-monitoring/status', {
-          headers: { 'x-api-key': 'sk-live-2024-secure' }
-        }).then(r => r.json()).catch(() => null)
-      ]).then(([tt, legacy]) => {
-        if (!tt && !legacy) return;
-        const merged = tt ? { ...tt, locations: { ...(tt.locations || {}) } } : { locations: {} };
-        if (legacy?.locations) {
-          for (const [k, loc] of Object.entries(legacy.locations)) {
-            if (loc.isBridgeOnline && (!merged.locations[k] || !merged.locations[k].isBridgeOnline)) {
-              merged.locations[k] = { ...merged.locations[k], ...loc, isBridgeOnline: true, status: 'online' };
-            }
-          }
-        }
-        if (merged?.locations) setBridgeSummary(merged);
-      }).catch(() => { });
-    };
-    fetchBridgeStatus();
-    const bridgePoll = setInterval(fetchBridgeStatus, 15000);
+    fetchBridgeSummary();
+    const bridgePoll = setInterval(fetchBridgeSummary, 15000);
 
     // Also connect to localhost:4000 if running locally to catch local kiosk orders
     let localSocket = null;
@@ -967,10 +969,11 @@ export default function AdminApp() {
 
     return () => {
       clearInterval(livePoll);
+      clearInterval(bridgePoll);
       socket.disconnect();
       if (localSocket) localSocket.disconnect();
     };
-  }, [triggerOrderToast]);
+  }, [triggerOrderToast, fetchBridgeSummary]);
 
   /* ─── Test Order Toast Event Listener ───────────── */
   useEffect(() => {
@@ -2548,7 +2551,7 @@ export default function AdminApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setSelectedOrder(null)}>
           <div className="apple-modal w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95 duration-150" onClick={e => e.stopPropagation()}>
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50">
+            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#161618]/50">
               <div className="flex items-center gap-3">
                 <BrandLogo brandId={selectedOrder.brand} size={32} className="rounded-xl shadow-2xs shrink-0" />
                 <div>
@@ -2593,13 +2596,13 @@ export default function AdminApp() {
 
             <div className="p-6 space-y-5 overflow-y-auto">
               {/* ─── Apple Inset Grouped Metadata Card ─── */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 divide-y divide-slate-200/60 dark:divide-slate-700/60 text-xs overflow-hidden">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.04] divide-y divide-slate-200/60 dark:divide-white/[0.10] text-xs overflow-hidden">
                 {/* Servire & Canal */}
                 <div className="px-4 py-3 flex items-center justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-medium">Tip Servire & Canal</span>
                   <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
                     <span>{selectedOrder.orderType === 'dine-in' ? (selectedOrder.tableNumber ? `La masă (Masa ${selectedOrder.tableNumber})` : 'La masă') : 'La pachet'}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/80 dark:bg-white/[0.09] text-slate-600 dark:text-slate-300">
                       {selectedOrder.channel || 'kiosk'}
                     </span>
                   </div>
@@ -2657,7 +2660,7 @@ export default function AdminApp() {
                           btn.innerHTML = '<span class="text-emerald-600 text-[10px] font-bold">Copiat!</span>';
                           setTimeout(() => { btn.innerHTML = originalHTML; }, 1500);
                         }}
-                        className="apple-pressable p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                        className="apple-pressable p-1 rounded-full hover:bg-slate-200 dark:hover:bg-white/[0.12] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
                         title="Copiază ID iiko"
                       >
                         <Copy size={13} />
@@ -2710,14 +2713,14 @@ export default function AdminApp() {
                             <option value={999}>Toate</option>
                           </select>
                           <div className="flex gap-1">
-                            <button onClick={() => setModalProductsPage(p => Math.max(1, p - 1))} disabled={safePage === 1} className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs disabled:opacity-40 text-slate-600 dark:text-slate-300 cursor-pointer">‹</button>
-                            <button onClick={() => setModalProductsPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs disabled:opacity-40 text-slate-600 dark:text-slate-300 cursor-pointer">›</button>
+                            <button onClick={() => setModalProductsPage(p => Math.max(1, p - 1))} disabled={safePage === 1} className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/[0.05] flex items-center justify-center text-xs disabled:opacity-40 text-slate-600 dark:text-slate-300 cursor-pointer">‹</button>
+                            <button onClick={() => setModalProductsPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/[0.05] flex items-center justify-center text-xs disabled:opacity-40 text-slate-600 dark:text-slate-300 cursor-pointer">›</button>
                           </div>
                         </div>
                       )}
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden shadow-2xs max-h-[45vh] overflow-y-auto">
+                    <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#161618]/60 divide-y divide-slate-100 dark:divide-white/[0.08] overflow-hidden shadow-2xs max-h-[45vh] overflow-y-auto">
                       {paginatedItems.map((item, idx) => {
                         const fullProd = menuProducts[item.productId] || (item.name && menuProducts[item.name.toLowerCase()]);
                         const overrideImg = menuImages[item.productId];
@@ -2730,10 +2733,10 @@ export default function AdminApp() {
                         return (
                           <div
                             key={idx}
-                            className="flex items-center gap-3.5 p-3.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                            className="flex items-center gap-3.5 p-3.5 hover:bg-slate-50/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                             onClick={() => { if (fullProd) setSelectedItemDetail({ ...fullProd, originalItem: item }); }}
                           >
-                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 flex items-center justify-center border border-black/5 dark:border-white/5 shadow-2xs">
+                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/[0.05] shrink-0 flex items-center justify-center border border-black/5 dark:border-white/5 shadow-2xs">
                               {imgSrc ? (
                                 <img src={imgSrc} alt={item.name} className="w-full h-full object-cover" />
                               ) : (
@@ -2783,7 +2786,7 @@ export default function AdminApp() {
               )}
 
               {/* Total Row */}
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-white/[0.08]">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Total Comandă
@@ -2882,11 +2885,11 @@ export default function AdminApp() {
           onClick={() => setSelectedItemDetail(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-3xl shadow-[0_24px_50px_-12px_rgba(0,0,0,0.35)] border border-slate-200/80 dark:border-white/10 w-full max-w-2xl max-h-[88vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 select-none"
+            className="bg-white dark:bg-[#161618] rounded-3xl shadow-[0_24px_50px_-12px_rgba(0,0,0,0.35)] border border-slate-200/80 dark:border-white/10 w-full max-w-2xl max-h-[88vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 select-none"
             onClick={e => e.stopPropagation()}
           >
             {/* Header cu Titlu și Buton Închidere Apple */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-md shrink-0">
               <div className="min-w-0 pr-4">
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
                   {selectedItemDetail.name}
@@ -2905,7 +2908,7 @@ export default function AdminApp() {
             {/* Corp Modal: Poza Mare Sus + Text Cuminte Dedesubt */}
             <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
               {/* ─── Hero Image (Poza Mare Apetisantă) ─── */}
-              <div className="w-full h-[400px] sm:h-[500px] bg-gradient-to-b from-slate-50 via-slate-100/60 to-slate-100 dark:from-slate-900 dark:via-slate-800/60 dark:to-slate-800 flex items-center justify-center p-3 relative overflow-hidden border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+              <div className="w-full h-[400px] sm:h-[500px] bg-gradient-to-b from-slate-50 via-slate-100/60 to-slate-100 dark:from-[#161618] dark:via-[#1C1C1E] dark:to-[#1C1C1E] flex items-center justify-center p-3 relative overflow-hidden border-b border-slate-100 dark:border-white/[0.08] shrink-0">
                 {(() => {
                   let finalImg = menuImages[selectedItemDetail.id] || selectedItemDetail.image || (selectedItemDetail.imageLinks && selectedItemDetail.imageLinks[0]);
                   if (finalImg && finalImg.startsWith('/uploads')) finalImg = `${BACKEND}${finalImg}`;
@@ -2919,7 +2922,7 @@ export default function AdminApp() {
                     );
                   }
                   return (
-                    <div className="w-28 h-28 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 flex items-center justify-center shadow-sm">
+                    <div className="w-28 h-28 rounded-3xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center shadow-sm">
                       <Utensils className="w-12 h-12 text-slate-300 dark:text-slate-600" />
                     </div>
                   );
@@ -2934,7 +2937,7 @@ export default function AdminApp() {
 
                   if (!rawDesc) {
                     return (
-                      <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-white/5 text-center text-slate-400 text-sm">
+                      <div className="p-6 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/5 text-center text-slate-400 text-sm">
                         Nicio descriere detaliată disponibilă în Syrve pentru acest produs.
                       </div>
                     );
@@ -2990,7 +2993,7 @@ export default function AdminApp() {
 
                       {/* Card Ingrediente Complete (Apple Inset Card) */}
                       {ingredientsText && (
-                        <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/5 space-y-2">
+                        <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/5 space-y-2">
                           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Ingrediente Complete
                           </div>
@@ -3002,7 +3005,7 @@ export default function AdminApp() {
 
                       {/* Card Valori Nutriționale & Metric Chips (Apple Inset Card) */}
                       {(nutritionText || selectedItemDetail.weight != null || selectedItemDetail.energyAmount != null) && (
-                        <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/5 space-y-3">
+                        <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/5 space-y-3">
                           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Informații Nutriționale
                           </div>
@@ -3010,7 +3013,7 @@ export default function AdminApp() {
                           {/* Grilă de metrici nutriționale */}
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {selectedItemDetail.weight != null && (
-                              <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 text-center shadow-2xs">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] text-center shadow-2xs">
                                 <span className="text-[10px] text-slate-400 block font-medium">Greutate</span>
                                 <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                                   {selectedItemDetail.weight} kg
@@ -3018,7 +3021,7 @@ export default function AdminApp() {
                               </div>
                             )}
                             {selectedItemDetail.energyAmount != null && (
-                              <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 text-center shadow-2xs">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] text-center shadow-2xs">
                                 <span className="text-[10px] text-slate-400 block font-medium">Energie</span>
                                 <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                                   {selectedItemDetail.energyAmount} kcal
@@ -3026,7 +3029,7 @@ export default function AdminApp() {
                               </div>
                             )}
                             {selectedItemDetail.proteinsAmount != null && (
-                              <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 text-center shadow-2xs">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] text-center shadow-2xs">
                                 <span className="text-[10px] text-slate-400 block font-medium">Proteine</span>
                                 <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                                   {selectedItemDetail.proteinsAmount}g
@@ -3034,7 +3037,7 @@ export default function AdminApp() {
                               </div>
                             )}
                             {selectedItemDetail.fatAmount != null && (
-                              <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 text-center shadow-2xs">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] text-center shadow-2xs">
                                 <span className="text-[10px] text-slate-400 block font-medium">Grăsimi</span>
                                 <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                                   {selectedItemDetail.fatAmount}g
@@ -3042,7 +3045,7 @@ export default function AdminApp() {
                               </div>
                             )}
                             {selectedItemDetail.carbohydratesAmount != null && (
-                              <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 text-center shadow-2xs">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200/60 dark:border-white/[0.10] text-center shadow-2xs">
                                 <span className="text-[10px] text-slate-400 block font-medium">Carbohidrați</span>
                                 <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                                   {selectedItemDetail.carbohydratesAmount}g
@@ -3178,7 +3181,7 @@ function OrdersTable({ orders, full, onRowClick, onOpenThermalReceipt, selectedI
     <div className="apple-card overflow-x-auto">
       <table className="w-full text-left border-collapse min-w-[800px]">
         <thead>
-          <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/80 dark:border-slate-700/60">
+          <tr className="bg-slate-50/70 dark:bg-white/[0.04] border-b border-slate-200/80 dark:border-white/[0.10]">
             <th className="w-14 px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 text-center">Nr.</th>
             <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500"># Comandă</th>
             <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Brand</th>
@@ -3187,7 +3190,7 @@ function OrdersTable({ orders, full, onRowClick, onOpenThermalReceipt, selectedI
             <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Status</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
           {paginated.length === 0 ? (
             <tr>
               <td colSpan={6} className="text-center py-10 text-slate-500 dark:text-slate-400 text-sm font-medium">
@@ -3201,7 +3204,7 @@ function OrdersTable({ orders, full, onRowClick, onOpenThermalReceipt, selectedI
               const iikoId = o.syrveOrderId || o.iiko_order_id || o.iikoOrderId;
 
               return (
-                <tr key={o._id} className={`transition-colors group cursor-pointer ${selectedId === o._id ? 'bg-emerald-500/10 text-emerald-950 dark:text-emerald-100' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}`} onClick={() => onRowClick && onRowClick(o)}>
+                <tr key={o._id} className={`transition-colors group cursor-pointer ${selectedId === o._id ? 'bg-emerald-500/10 text-emerald-950 dark:text-emerald-100' : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.06]'}`} onClick={() => onRowClick && onRowClick(o)}>
                   <td className="w-14 px-4 py-3.5 text-center text-xs font-bold text-slate-500 dark:text-slate-400">
                     {rowNumber}
                   </td>
@@ -3248,7 +3251,7 @@ function OrdersTable({ orders, full, onRowClick, onOpenThermalReceipt, selectedI
                             {items.slice(0, 3).map((it, pIdx) => {
                               const img = resolveProductImage(it);
                               return (
-                                <div key={pIdx} className="w-6 h-6 rounded-full border border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-700 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                                <div key={pIdx} className="w-6 h-6 rounded-full border border-white dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.09] overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
                                   {img ? (
                                     <img src={img} alt={it.name} className="w-full h-full object-cover" />
                                   ) : (
@@ -3439,7 +3442,7 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
     setEnabled(false);
   };
 
-  if (loading) return <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 animate-pulse h-64"></div>;
+  if (loading) return <div className="bg-white dark:bg-[#161618] rounded-3xl p-6 border border-slate-200 dark:border-white/[0.08] animate-pulse h-64"></div>;
 
   // Auto-detect type from URL
   const detectType = (u) => {
@@ -3456,14 +3459,14 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+    <div className="bg-white dark:bg-[#161618] rounded-3xl shadow-sm border border-slate-200 dark:border-white/[0.08] overflow-hidden flex flex-col">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04]">
         <span className="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><BrandLogo brandId={brandId} size={20} /> {brandName}</span>
         <label className="flex items-center gap-3 cursor-pointer">
           <span className="text-sm font-bold text-slate-600 dark:text-slate-400">{enabled ? 'Activ' : 'Inactiv'}</span>
           <div className="relative">
             <input type="checkbox" className="sr-only" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-            <div className={`block w-14 h-8 rounded-full transition-colors ${enabled ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'}`}></div>
+            <div className={`block w-14 h-8 rounded-full transition-colors ${enabled ? 'bg-blue-600' : 'bg-slate-200 dark:bg-white/[0.09]'}`}></div>
             <div className={`dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform ${enabled ? 'transform translate-x-6' : ''}`}></div>
           </div>
         </label>
@@ -3473,7 +3476,7 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Link poster (imagine, video, sau pagină web)</label>
           <input
-            className="w-full px-4 h-10 text-sm rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+            className="w-full px-4 h-10 text-sm rounded-full border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
             type="url"
             placeholder="https://example.com/promo.jpg"
             value={url}
@@ -3483,11 +3486,11 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
 
         <div className="flex items-center justify-between">
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">Tip conținut:</label>
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-full">
+          <div className="flex bg-slate-100 dark:bg-white/[0.05] p-1 rounded-full">
             {['image', 'video', 'iframe'].map(t => (
               <button
                 key={t}
-                className={`px-4 h-8 rounded-full text-sm font-bold transition-colors ${type === t ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                className={`px-4 h-8 rounded-full text-sm font-bold transition-colors ${type === t ? 'bg-white dark:bg-[#2C2C2E] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
                 onClick={() => setType(t)}
               >
                 {t === 'image' ? 'Imagine' : t === 'video' ? 'Video' : 'Pagină web'}
@@ -3501,7 +3504,7 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
       {url && (
         <div className="px-6 pb-6">
           <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Preview:</span>
-          <div className="w-full aspect-video bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 relative">
+          <div className="w-full aspect-video bg-slate-100 dark:bg-white/[0.05] rounded-xl overflow-hidden border border-slate-200 dark:border-white/[0.10] relative">
             {type === 'image' && <img src={url} alt="Preview" className="w-full h-full object-contain" onError={e => e.target.src = ''} />}
             {type === 'video' && <video src={url} autoPlay muted loop className="w-full h-full object-contain" />}
             {type === 'iframe' && <iframe src={url} title="Preview" className="w-full h-full border-none" />}
@@ -3509,7 +3512,7 @@ function KioskPosterCard({ brandId, brandName, emoji, backend }) {
         </div>
       )}
 
-      <div className="mt-auto p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+      <div className="mt-auto p-6 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] flex items-center justify-between">
         <button className="px-5 h-10 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all" onClick={save}>
           {saved ? 'Salvat!' : 'Salvează'}
         </button>
@@ -4352,7 +4355,7 @@ function KioskColorPicker({ label, value, onChange, placeholder, allowClear, cle
     <div className="flex flex-col gap-1.5">
       {label && <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">{label}</label>}
       <div className="flex items-center gap-2">
-        <div className="relative w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm flex items-center justify-center shrink-0 cursor-pointer bg-slate-100 dark:bg-slate-800">
+        <div className="relative w-9 h-9 rounded-xl border border-slate-200 dark:border-white/[0.10] overflow-hidden shadow-sm flex items-center justify-center shrink-0 cursor-pointer bg-slate-100 dark:bg-white/[0.05]">
           <input
             type="color"
             value={value && value.startsWith('#') && value.length === 7 ? value : '#0f172a'}
@@ -4369,13 +4372,13 @@ function KioskColorPicker({ label, value, onChange, placeholder, allowClear, cle
           value={value || ''}
           placeholder={placeholder || '#000000'}
           onChange={e => onChange(e.target.value)}
-          className="w-28 px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-28 px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
         {allowClear && (
           <button
             type="button"
             onClick={() => onChange(clearValue)}
-            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full border border-slate-200 dark:border-slate-700 transition-colors"
+            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.12] rounded-full border border-slate-200 dark:border-white/[0.10] transition-colors"
           >
             {clearLabel}
           </button>
@@ -4831,12 +4834,12 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
       {/* ─── TOP HEADER BAR ─── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="px-3.5 py-2 rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-white/[0.06] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-200 text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
             title="Înapoi la lista de Kioskuri"
           >
             ← Înapoi
@@ -4905,8 +4908,8 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       </div>
 
       {/* ─── SUB-NAVIGATION TABS (STICKY & ALWAYS VISIBLE WITHOUT SCROLL) ─── */}
-      <div className="sticky top-0 z-30 py-2 -my-1 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 bg-slate-100/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm w-full">
+      <div className="sticky top-0 z-30 py-2 -my-1 bg-slate-50/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 bg-slate-100/90 dark:bg-[#1C1C1E]/90 rounded-2xl border border-slate-200/80 dark:border-white/[0.10] shadow-sm w-full">
           {TABS.map(tab => {
             const isActive = activeTab === tab.id;
             return (
@@ -4915,8 +4918,8 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer text-center ${isActive
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200/80 dark:border-slate-700/80 ring-1 ring-blue-500/20'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  ? 'bg-white dark:bg-[#161618] text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200/80 dark:border-white/[0.10] ring-1 ring-blue-500/20'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/[0.08]'
                   }`}
               >
                 <span className="shrink-0">{tab.icon}</span>
@@ -4924,7 +4927,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 {tab.badge && (
                   <span className={`shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${isActive
                     ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
-                    : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-200 text-slate-700 dark:bg-white/[0.05] dark:text-slate-300'
                     }`}>
                     {tab.badge}
                   </span>
@@ -4939,7 +4942,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'menu' && (
         <div className="space-y-6">
           {/* Card: Personalizare Meniu Kiosk */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Personalizare Meniu Kiosk</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -4974,7 +4977,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 const localHiddenCount = Object.keys(brandOverrides.hiddenItems || {}).length;
 
                 return (
-                  <div key={brandId} className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                  <div key={brandId} className="p-4 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-xl flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-2.5">
                       <BrandLogo brandId={brandId} size={22} />
                       <span className="text-sm font-bold text-slate-900 dark:text-white">Meniu {bData.brand.name}</span>
@@ -4999,7 +5002,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             console.error('Auto-save profile error:', err);
                           }
                         }}
-                        className="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white max-w-[260px]"
+                        className="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white max-w-[260px]"
                       >
                         <option value="">Meniu Complet (Implicit)</option>
                         {bData.profiles.map(p => {
@@ -5028,7 +5031,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         }}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${localHiddenCount > 0
                           ? 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/50 dark:border-blue-800'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          : 'bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'
                           }`}
                       >
                         Editează Vizibilitatea {localHiddenCount > 0 && `(${localHiddenCount} specifice)`}
@@ -5046,7 +5049,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'design' && (
         <div className="space-y-6">
           {/* Card 1: Efecte Vizuale Kiosk (VFX) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2.5">
                 <Sparkles className="w-5 h-5 text-amber-500" />
@@ -5062,7 +5065,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Parallax 3D */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                     <Layers className="w-4 h-4 text-purple-500" />
@@ -5079,7 +5082,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Steam / Abur */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                     <Flame className="w-4 h-4 text-amber-500" />
@@ -5096,7 +5099,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Snow / Zapada */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                     <Snowflake className="w-4 h-4 text-cyan-500" />
@@ -5115,7 +5118,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card: Experiență Meniu & Upsell (KFC Style) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2.5">
                 <Star className="w-5 h-5 text-rose-500" />
@@ -5131,7 +5134,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Produsul Vedetă */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
@@ -5149,7 +5152,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 </div>
 
                 {formData.categoryHeroActive && (
-                  <div className="mt-2 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col gap-3">
+                  <div className="mt-2 pt-3 border-t border-slate-200/80 dark:border-white/[0.10] flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Efect Abur Cald (Steam FX)</span>
@@ -5170,7 +5173,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         placeholder="Lăsați gol pentru primul produs din categorie (Implicit)"
                         value={formData.categoryHeroProductId || ''}
                         onChange={e => handleChange('categoryHeroProductId', e.target.value)}
-                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                       />
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                         Dacă este lăsat gol, se alege automat primul produs din fiecare categorie.
@@ -5188,7 +5191,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           max="60"
                           value={formData.categoryHeroInterval ?? 5}
                           onChange={e => handleChange('categoryHeroInterval', Math.max(2, Math.min(60, Number(e.target.value) || 5)))}
-                          className="w-24 text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-bold"
+                          className="w-24 text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-bold"
                         />
                         <span className="text-xs text-slate-500 dark:text-slate-400">secunde (implicit: 5 secunde)</span>
                       </div>
@@ -5201,7 +5204,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Upsell Coș */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                     <Sparkles className="w-4 h-4 text-emerald-500" />
@@ -5222,14 +5225,14 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           {/* Card 2: Mărime Interfață & Buton Principal */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* UI Scaling */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">Mărime Butoane și Poze Produse</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
                   Reglează densitatea și scara grafică generală pe tableta Kiosk.
                 </p>
 
-                <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-xl">
                   {[
                     { v: 'S', l: 'Mic', desc: 'Standard' },
                     { v: 'M', l: 'Mediu', desc: 'Echilibrat' },
@@ -5242,7 +5245,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         type="button"
                         onClick={() => handleChange('kioskUiSize', opt.v)}
                         className={`py-3 px-2 rounded-full text-center transition-all cursor-pointer ${isSelected
-                          ? 'bg-white dark:bg-slate-750 text-blue-600 dark:text-blue-400 font-bold shadow-sm'
+                          ? 'bg-white dark:bg-white/[0.08] text-blue-600 dark:text-blue-400 font-bold shadow-sm'
                           : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-white'
                           }`}
                       >
@@ -5254,14 +5257,14 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 flex items-center">
+              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.08] text-xs text-slate-400 flex items-center">
                 <Info className="w-3.5 h-3.5 inline mr-1.5 text-blue-500 shrink-0" />
                 <span>Pentru ecrane mai mici de 21" este recomandat modul <strong>Mediu</strong>.</span>
               </div>
             </div>
 
             {/* Buton Principal Începe Comanda */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">Butonul Principal "Începe comanda"</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -5276,7 +5279,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   placeholder="Începe comanda"
                   value={formData.langButtonText || ''}
                   onChange={e => handleChange('langButtonText', e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
 
@@ -5303,7 +5306,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Toggle Format Steag Tricolor pe Buton */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-white/[0.04]">
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <span className="text-base"></span>
@@ -5320,12 +5323,12 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     onChange={e => handleChange('langButtonFlagColors', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-[#2C2C2E] peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
               {/* Halloween Seasonal Theme Selector */}
-              <div className="p-4 rounded-2xl border border-orange-300/80 dark:border-orange-900/60 bg-gradient-to-r from-orange-500/10 via-purple-600/10 to-slate-900/10 dark:from-orange-950/40 dark:via-purple-950/40 dark:to-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="p-4 rounded-2xl border border-orange-300/80 dark:border-orange-900/60 bg-gradient-to-r from-orange-500/10 via-purple-600/10 to-slate-900/10 dark:from-orange-950/40 dark:via-purple-950/40 dark:to-[#161618] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                     <span className="text-base"></span>
@@ -5336,7 +5339,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     Animație periodică vie pe butonul de start: reflexie de lumină rotativă, pulsație incandescentă și dovleac plutitor.
                   </div>
                 </div>
-                <div className="flex items-center gap-1 bg-white/90 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs">
+                <div className="flex items-center gap-1 bg-white/90 dark:bg-[#1C1C1E]/90 p-1 rounded-xl border border-slate-200 dark:border-white/[0.10] shrink-0 shadow-xs">
                   {[
                     { id: 'auto', label: 'Auto (15 Oct - 5 Nov)' },
                     { id: 'on', label: 'Pornit' },
@@ -5348,7 +5351,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       onClick={() => handleChange('halloweenButtonTheme', opt.id)}
                       className={`px-3 py-1.5 text-xs font-bold rounded-full transition-all ${(formData.halloweenButtonTheme || 'auto') === opt.id
                         ? 'bg-gradient-to-r from-orange-600 to-purple-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.12]'
                         }`}
                     >
                       {opt.label}
@@ -5523,7 +5526,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'screensaver' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Setări Standby */}
-          <div className="lg:col-span-7 space-y-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="lg:col-span-7 space-y-5 bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">Screensaver Standby (Reclamă)</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -5548,7 +5551,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   placeholder="https://... sau încarcă din PC"
                   value={formData.posterUrl || ''}
                   onChange={e => handleChange('posterUrl', e.target.value)}
-                  className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
                 <label className={`px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer shrink-0 ${uploadingScreensaver ? 'opacity-70 cursor-wait' : ''
                   }`}>
@@ -5575,7 +5578,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
                 Rotație Afișare Reclamă
               </label>
-              <div className="grid grid-cols-4 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <div className="grid grid-cols-4 gap-2 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-xl">
                 {[
                   { v: 0, l: '0° Normal' },
                   { v: 90, l: '90° Dreapta' },
@@ -5589,7 +5592,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       type="button"
                       onClick={() => handleChange('posterRotation', rot.v)}
                       className={`py-2 px-2 rounded-full text-xs transition-all cursor-pointer ${isSelected
-                        ? 'bg-white dark:bg-slate-750 text-blue-600 dark:text-blue-400 font-bold shadow-sm'
+                        ? 'bg-white dark:bg-white/[0.08] text-blue-600 dark:text-blue-400 font-bold shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'
                         }`}
                     >
@@ -5615,7 +5618,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Right Column: Tablet Device Mockup */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center">
+          <div className="lg:col-span-5 bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
               Simulator Tabletă Standby (9:16)
             </span>
@@ -5628,7 +5631,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 </div>
               </div>
             ) : (
-              <div className="w-[270px] h-[480px] rounded-[28px] border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 flex flex-col items-center justify-center p-6 text-center text-slate-400">
+              <div className="w-[270px] h-[480px] rounded-[28px] border-2 border-dashed border-slate-300 dark:border-white/[0.10] bg-slate-50 dark:bg-[#161618] flex flex-col items-center justify-center p-6 text-center text-slate-400">
                 <MonitorSmartphone className="w-12 h-12 text-slate-300 dark:text-slate-600 mb-2" />
                 <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">Niciun screensaver activ</span>
                 <span className="text-xs text-slate-400 mt-1">Încarcă un video MP4 sau o imagine pentru a rula în standby.</span>
@@ -5642,7 +5645,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'marketing' && (
         <div className="space-y-6">
           {/* Card 1: Banner Promo Persistent (Top) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Banner Promo Persistent (Top / Sus)</h3>
@@ -5668,13 +5671,13 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             </div>
 
             {useBanner && (
-              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 space-y-4">
                   {formData.brands && formData.brands.length > 0 ? (
                     formData.brands.map(brandId => {
                       const val = formData[`topBannerUrl_${brandId}`] ?? formData.topBannerUrl ?? '';
                       return (
-                        <div key={brandId} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
+                        <div key={brandId} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] space-y-2">
                           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                             <BrandLogo brandId={brandId} size={16} /> Banner pentru {brandId}
                           </label>
@@ -5683,7 +5686,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             placeholder={`URL Video MP4 / Imagine pt ${brandId}...`}
                             value={val}
                             onChange={e => handleChange(`topBannerUrl_${brandId}`, e.target.value)}
-                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                           />
                         </div>
                       );
@@ -5698,13 +5701,13 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         placeholder="https://... URL video MP4 sau imagine"
                         value={formData.topBannerUrl || ''}
                         onChange={e => handleChange('topBannerUrl', e.target.value)}
-                        className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                       />
                     </div>
                   )}
 
                   {/* Geometrie & Colțuri */}
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-4">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] space-y-4">
                     <div>
                       <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                         <span>Înălțime Banner</span>
@@ -5720,14 +5723,14 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 pt-2">
-                      <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E]">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Colțuri Sus Rotunjite</span>
                         <KioskSwitch
                           checked={formData.topBannerRadiusTop ?? true}
                           onChange={val => handleChange('topBannerRadiusTop', val)}
                         />
                       </div>
-                      <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E]">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Colțuri Jos Rotunjite</span>
                         <KioskSwitch
                           checked={formData.topBannerRadiusBottom ?? false}
@@ -5738,13 +5741,13 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-850 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-[#161618] rounded-xl border border-slate-200 dark:border-white/[0.08]">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Simulator Banner Top</span>
-                  <div className="w-[140px] h-[250px] rounded-2xl overflow-hidden border-4 border-slate-800 bg-slate-200 dark:bg-slate-800 relative shadow-md">
+                  <div className="w-[140px] h-[250px] rounded-2xl overflow-hidden border-4 border-slate-800 bg-slate-200 dark:bg-white/[0.05] relative shadow-md">
                     <div className="absolute inset-0 p-1.5 space-y-1">
-                      <div className="w-full h-8 bg-slate-300 dark:bg-slate-700 rounded" />
-                      <div className="w-full h-8 bg-slate-300 dark:bg-slate-700 rounded" />
-                      <div className="w-full h-8 bg-slate-300 dark:bg-slate-700 rounded" />
+                      <div className="w-full h-8 bg-slate-300 dark:bg-white/[0.09] rounded" />
+                      <div className="w-full h-8 bg-slate-300 dark:bg-white/[0.09] rounded" />
+                      <div className="w-full h-8 bg-slate-300 dark:bg-white/[0.09] rounded" />
                     </div>
                     <div
                       className="absolute top-0 left-0 right-0 overflow-hidden bg-black shadow-md transition-all duration-300"
@@ -5762,7 +5765,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card 2: Banner Promo Footer */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Banner Promo Footer (Jos / Sub Meniu)</h3>
@@ -5777,7 +5780,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             </div>
 
             {useBottomBanner && (
-              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 space-y-4">
                   {/* Secțiunea 1: Logo Firmă */}
                   <div>
@@ -5811,7 +5814,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         placeholder="https://... URL logo (sau încarcă fișier)"
                         value={formData.bottomBannerLogoUrl || ''}
                         onChange={e => handleChange('bottomBannerLogoUrl', e.target.value)}
-                        className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                        className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                       />
                       <label className="px-3.5 py-2 text-xs font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-xl hover:bg-blue-100 cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
                         {uploadingLogo ? (
@@ -5847,7 +5850,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       value={formData.bottomBannerText || ''}
                       onChange={e => handleChange('bottomBannerText', e.target.value)}
                       rows={2}
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                     {/* Quick insert helpers */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -5859,7 +5862,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           const cur = formData.bottomBannerText ? formData.bottomBannerText.trim() : '';
                           handleChange('bottomBannerText', cur ? `${cur} • ${add}` : add);
                         }}
-                        className="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-700 transition-colors"
+                        className="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-white/[0.05] hover:bg-blue-50 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300 rounded-full border border-slate-200 dark:border-white/[0.10] transition-colors"
                       >
                         + wwww.getapp.ro
                       </button>
@@ -5870,7 +5873,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           const cur = formData.bottomBannerText ? formData.bottomBannerText.trim() : '';
                           handleChange('bottomBannerText', cur ? `${cur} • ${add}` : add);
                         }}
-                        className="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-700 transition-colors"
+                        className="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-white/[0.05] hover:bg-blue-50 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300 rounded-full border border-slate-200 dark:border-white/[0.10] transition-colors"
                       >
                         + 0727 77 77 12
                       </button>
@@ -5881,7 +5884,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Mod Text</label>
-                      <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                      <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-lg">
                         {[
                           { v: false, l: 'Rulant (Animat)' },
                           { v: true, l: 'Fix (Static)' }
@@ -5891,7 +5894,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             type="button"
                             onClick={() => handleChange('bottomBannerTextFixed', m.v)}
                             className={`py-1 text-xs rounded font-semibold transition-all ${formData.bottomBannerTextFixed === m.v
-                              ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm'
+                              ? 'bg-white dark:bg-[#2C2C2E] text-blue-600 shadow-sm'
                               : 'text-slate-500'
                               }`}
                           >
@@ -5903,14 +5906,14 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
                     <div>
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Aliniere Text</label>
-                      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-lg">
                         {['left', 'center', 'right'].map(align => (
                           <button
                             key={align}
                             type="button"
                             onClick={() => handleChange('bottomBannerTextAlign', align)}
                             className={`py-1 text-xs rounded font-semibold capitalize transition-all ${(formData.bottomBannerTextAlign || 'center') === align
-                              ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm'
+                              ? 'bg-white dark:bg-[#2C2C2E] text-blue-600 shadow-sm'
                               : 'text-slate-500'
                               }`}
                           >
@@ -5948,7 +5951,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         placeholder="https://... URL video .mp4 sau imagine"
                         value={formData.bottomBannerUrl || ''}
                         onChange={e => handleChange('bottomBannerUrl', e.target.value)}
-                        className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                        className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                       />
                       <label className="px-3.5 py-2 text-xs font-semibold bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800 rounded-xl hover:bg-purple-100 cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
                         {uploadingBottomMedia ? (
@@ -5978,7 +5981,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   />
 
                   {/* 5. Culoare Fundal Card Info (Logo + Contact) */}
-                  <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
                     <KioskColorPicker
                       label="5. Culoare Fundal Card Info (Logo + Contact)"
                       value={formData.bottomBannerInfoBg || 'transparent'}
@@ -5988,35 +5991,35 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       <span className="text-[11px] text-slate-400 font-medium">Preseturi:</span>
                       <button
                         type="button"
-                        className={`px-2 py-0.5 text-xs rounded border transition-colors ${!formData.bottomBannerInfoBg || formData.bottomBannerInfoBg === 'transparent' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                        className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors cursor-pointer ${!formData.bottomBannerInfoBg || formData.bottomBannerInfoBg === 'transparent' ? 'bg-[#007AFF] text-white border-[#007AFF] font-semibold' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'}`}
                         onClick={() => handleChange('bottomBannerInfoBg', 'transparent')}
                       >
                         Transparent
                       </button>
                       <button
                         type="button"
-                        className={`px-2 py-0.5 text-xs rounded border transition-colors ${formData.bottomBannerInfoBg === 'rgba(0,0,0,0.45)' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                        className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors cursor-pointer ${formData.bottomBannerInfoBg === 'rgba(0,0,0,0.45)' ? 'bg-[#007AFF] text-white border-[#007AFF] font-semibold' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'}`}
                         onClick={() => handleChange('bottomBannerInfoBg', 'rgba(0,0,0,0.45)')}
                       >
                         Negru 45%
                       </button>
                       <button
                         type="button"
-                        className={`px-2 py-0.5 text-xs rounded border transition-colors ${formData.bottomBannerInfoBg === '#000000' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                        className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors cursor-pointer ${formData.bottomBannerInfoBg === '#000000' ? 'bg-[#007AFF] text-white border-[#007AFF] font-semibold' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'}`}
                         onClick={() => handleChange('bottomBannerInfoBg', '#000000')}
                       >
                         Negru
                       </button>
                       <button
                         type="button"
-                        className={`px-2 py-0.5 text-xs rounded border transition-colors ${formData.bottomBannerInfoBg === 'rgba(255,255,255,0.25)' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                        className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors cursor-pointer ${formData.bottomBannerInfoBg === 'rgba(255,255,255,0.25)' ? 'bg-[#007AFF] text-white border-[#007AFF] font-semibold' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'}`}
                         onClick={() => handleChange('bottomBannerInfoBg', 'rgba(255,255,255,0.25)')}
                       >
                         Alb 25%
                       </button>
                       <button
                         type="button"
-                        className={`px-2 py-0.5 text-xs rounded border transition-colors ${formData.bottomBannerInfoBg === '#ffffff' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                        className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors cursor-pointer ${formData.bottomBannerInfoBg === '#ffffff' ? 'bg-[#007AFF] text-white border-[#007AFF] font-semibold' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'}`}
                         onClick={() => handleChange('bottomBannerInfoBg', '#ffffff')}
                       >
                         Alb
@@ -6026,7 +6029,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 </div>
 
                 {/* Simulator Footer */}
-                <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-850 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-[#161618] rounded-xl border border-slate-200 dark:border-white/[0.08]">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Simulator Banner Footer (Kiosk)</span>
 
                   {/* Phone Simulator Frame */}
@@ -6106,7 +6109,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   </div>
 
                   {/* Real-scale Footer Bar Strip Preview */}
-                  <div className="w-full mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                  <div className="w-full mt-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5 text-center">
                       Previzualizare Bară Footer (Reală: Logo Site Telefon)
                     </span>
@@ -6178,7 +6181,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card 3: Promoție Roată Noroc */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Promoție Kiosk (Roată Noroc)</h3>
@@ -6193,13 +6196,13 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             </div>
 
             {formData.promoActive && (
-              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Alege Roata</label>
                   <select
                     value={formData.promoBrandId || ''}
                     onChange={e => handleChange('promoBrandId', e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                   >
                     <option value="">Alege...</option>
                     <option value="smashme">Roata SmashMe</option>
@@ -6212,7 +6215,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   <select
                     value={formData.promoTriggerMoment || 'after_payment'}
                     onChange={e => handleChange('promoTriggerMoment', e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                   >
                     <option value="before_payment">Înainte de Plată (Adaugă în coș)</option>
                     <option value="after_payment">După Confirmare Plată (Prezintă la Casă)</option>
@@ -6226,7 +6229,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     value={formData.promoMinOrderValue === 0 ? '' : formData.promoMinOrderValue}
                     onChange={e => handleChange('promoMinOrderValue', Number(e.target.value))}
                     placeholder="Ex: 50"
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -6244,10 +6247,10 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       value={formData.promoOrdersToAppear === 0 ? '' : formData.promoOrdersToAppear}
                       onChange={e => handleChange('promoOrdersToAppear', Number(e.target.value))}
                       placeholder="Ex: Apare la fiecare a 3-a comandă"
-                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                     />
                   ) : (
-                    <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 text-center">
+                    <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-xs font-bold text-blue-600 dark:text-blue-400 text-center">
                       Roata apare MEREU
                     </div>
                   )}
@@ -6258,7 +6261,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     <button
                       type="button"
                       onClick={() => setShowWheelPreviewFull(true)}
-                      className="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all border border-slate-200 dark:border-slate-700"
+                      className="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.10] text-slate-800 dark:text-slate-200 text-xs font-bold transition-all border border-slate-200 dark:border-white/[0.10]"
                     >
                       Deschide Simulatorul Roții de Noroc
                     </button>
@@ -6269,7 +6272,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card 4: Popup Promoțional de Start (Welcome Offer) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Popup Promoțional de Start (Welcome Offer)</h3>
@@ -6291,7 +6294,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     ? 'bg-emerald-600 text-white shadow-xs'
                     : activePromoCount > 0
                       ? 'bg-amber-500 text-white'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                      : 'bg-slate-200 dark:bg-white/[0.09] text-slate-600 dark:text-slate-300'
                     }`}>
                     {startPopupCount > 0
                       ? `${startPopupCount} în Pop-up Start`
@@ -6318,7 +6321,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </button>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/[0.08]">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-2">
                 Stil Afișare Oferte Multiple
               </label>
@@ -6328,7 +6331,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   onClick={() => handleChange('startPromoLayout', 'carousel')}
                   className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${(formData.startPromoLayout || 'carousel') === 'carousel'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 ring-2 ring-blue-500/20'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                    : 'border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.16] bg-white dark:bg-[#161618]'
                     }`}
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -6347,7 +6350,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   onClick={() => handleChange('startPromoLayout', 'duo')}
                   className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${formData.startPromoLayout === 'duo'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 ring-2 ring-blue-500/20'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                    : 'border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.16] bg-white dark:bg-[#161618]'
                     }`}
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -6370,13 +6373,13 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'languages' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card: Limbi Active */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Limbi Active pe Kiosk</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Limba marcată cu steluță este implicită la pornire</p>
               </div>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300">
                 {(formData.languages || []).length} active
               </span>
             </div>
@@ -6415,7 +6418,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           key={lang}
                           className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${isDefault
                             ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800'
-                            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800'
+                            : 'bg-slate-50 dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.08]'
                             }`}
                         >
                           <span className="text-xs font-bold text-slate-400 w-5 text-center">{idx + 1}</span>
@@ -6458,7 +6461,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   </div>
 
                   {inactive.length > 0 && (
-                    <div className="pt-3 border-t border-dashed border-slate-200 dark:border-slate-700">
+                    <div className="pt-3 border-t border-dashed border-slate-200 dark:border-white/[0.10]">
                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">+ Adaugă Limbi:</div>
                       <div className="flex flex-wrap gap-1.5">
                         {inactive.map(l => (
@@ -6466,7 +6469,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             key={l}
                             type="button"
                             onClick={() => addLang(l)}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-full border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-all cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-full border border-dashed border-slate-300 dark:border-white/[0.10] hover:border-blue-500 text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-all cursor-pointer"
                           >
                             + {langNames[l]}
                           </button>
@@ -6480,7 +6483,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card: Stil & Poziționare Bară Limbi */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Stil & Poziționare Bară Limbi</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Personalizează cum și unde apar butoanele de limbă.</p>
@@ -6489,7 +6492,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             <div className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Poziție Butoane</label>
-                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-xl">
                   {[
                     { v: 'top', l: 'Sus' },
                     { v: 'bottom', l: 'Jos' }
@@ -6499,7 +6502,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       type="button"
                       onClick={() => handleChange('langVerticalPosition', pos.v)}
                       className={`py-2 text-xs font-bold rounded-full transition-all ${(formData.langVerticalPosition || 'bottom') === pos.v
-                        ? 'bg-white dark:bg-slate-750 text-blue-600 shadow-sm'
+                        ? 'bg-white dark:bg-white/[0.08] text-blue-600 shadow-sm'
                         : 'text-slate-500'
                         }`}
                     >
@@ -6511,7 +6514,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Când să apară butoanele?</label>
-                <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-white/[0.05] rounded-xl">
                   {[
                     { v: 'after', l: 'După click' },
                     { v: 'before', l: 'Pe standby' },
@@ -6522,7 +6525,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       type="button"
                       onClick={() => handleChange('langSelectorPosition', mom.v)}
                       className={`py-2 text-xs font-bold rounded-full transition-all ${formData.langSelectorPosition === mom.v
-                        ? 'bg-white dark:bg-slate-750 text-blue-600 shadow-sm'
+                        ? 'bg-white dark:bg-white/[0.08] text-blue-600 shadow-sm'
                         : 'text-slate-500'
                         }`}
                     >
@@ -6558,7 +6561,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               />
 
               {/* Toggle Format Steag Tricolor pe Buton Principal */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 mt-2">
+              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.10] bg-slate-50 dark:bg-white/[0.04] mt-2">
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <span className="text-base"></span>
@@ -6575,7 +6578,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     onChange={e => handleChange('langButtonFlagColors', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-[#2C2C2E] peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 </label>
               </div>
             </div>
@@ -6587,7 +6590,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
       {activeTab === 'system' && (
         <div className="space-y-6">
           {/* Card: Terminal POS Plată */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Terminal POS Plată</h3>
@@ -6595,7 +6598,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                   Selectează protocolul hardware prin care tableta comunică cu terminalul bancar.
                 </p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300">
                 Gateway: {formData.paymentGateway || 'none'}
               </span>
             </div>
@@ -6615,7 +6618,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     onClick={() => handleChange('paymentGateway', pos.id)}
                     className={`p-4 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${isSelected
                       ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-500/20'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 hover:border-slate-300'
+                      : 'border-slate-200 dark:border-white/[0.08] bg-slate-50/40 dark:bg-white/[0.03] hover:border-slate-300'
                       }`}
                   >
                     <div>
@@ -6634,7 +6637,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               })}
             </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-white/[0.08]">
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">Opțiuni Plată la Checkout</h4>
@@ -6657,7 +6660,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       onClick={() => handleChange('paymentMode', opt.id)}
                       className={`p-3 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${isSel
                         ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/40 ring-2 ring-emerald-500/20'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 hover:border-slate-300'
+                        : 'border-slate-200 dark:border-white/[0.08] bg-slate-50/40 dark:bg-white/[0.03] hover:border-slate-300'
                         }`}
                     >
                       <div>
@@ -6677,7 +6680,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             </div>
 
             {/* Standby Keep-Alive / Trezire periodică POS */}
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-white/[0.08]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="max-w-xl">
                   <div className="flex items-center gap-2">
@@ -6689,7 +6692,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         Activ (la fiecare {formData.posWakeIntervalMinutes || 5} min)
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-500">
                         Inactiv
                       </span>
                     )}
@@ -6703,7 +6706,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 <button
                   type="button"
                   onClick={() => handleChange('posWakeStandby', !formData.posWakeStandby)}
-                  className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${formData.posWakeStandby ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
+                  className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${formData.posWakeStandby ? 'bg-blue-600' : 'bg-slate-300 dark:bg-white/[0.09]'
                     }`}
                 >
                   <span
@@ -6715,7 +6718,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
               {/* Selector Timer stil iPhone */}
               {formData.posWakeStandby && (
-                <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.10] space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                       <Clock className="w-4 h-4 text-blue-500" />
@@ -6723,7 +6726,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     </div>
 
                     {/* Stepper stil iOS */}
-                    <div className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1 shadow-sm">
+                    <div className="inline-flex items-center gap-2 bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-xl px-2 py-1 shadow-sm">
                       <button
                         type="button"
                         onClick={() => {
@@ -6731,7 +6734,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           if (current > 1) handleChange('posWakeIntervalMinutes', current - 1);
                         }}
                         disabled={Number(formData.posWakeIntervalMinutes || 5) <= 1}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition font-extrabold text-lg select-none"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed transition font-extrabold text-lg select-none"
                         title="Scade cu 1 minut"
                       >
                         -
@@ -6753,7 +6756,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                           if (current < 60) handleChange('posWakeIntervalMinutes', current + 1);
                         }}
                         disabled={Number(formData.posWakeIntervalMinutes || 5) >= 60}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition font-extrabold text-lg select-none"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed transition font-extrabold text-lg select-none"
                         title="Crește cu 1 minut"
                       >
                         +
@@ -6782,7 +6785,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/30 font-bold'
                             : preset.highlight
                               ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
+                              : 'bg-white dark:bg-[#161618] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.10]'
                             }`}
                         >
                           {preset.label}
@@ -6804,7 +6807,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Card: Restaurante Active (Branduri) */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Restaurante Active pe Kiosk</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Reordonează brandurile pe care le pot explora clienții.</p>
@@ -6814,7 +6817,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 {formData.brands.map((k, index) => {
                   const v = { smashme: 'SmashMe', crunch: 'Crunch', rollmaster: 'Roll Master', lovesushi: 'Love Sushi', pokiwoki: 'Poki-Woki' }[k] || k;
                   return (
-                    <div key={k} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
+                    <div key={k} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-xl">
                       <div className="flex items-center gap-3">
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
@@ -6836,7 +6839,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                               setFormData(p => ({ ...p, brands: newB }));
                             }
                           }}
-                          className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-20 cursor-pointer flex items-center justify-center"
+                          className="p-1.5 rounded border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] disabled:opacity-20 cursor-pointer flex items-center justify-center"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -6850,7 +6853,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                               setFormData(p => ({ ...p, brands: newB }));
                             }
                           }}
-                          className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-20 cursor-pointer flex items-center justify-center"
+                          className="p-1.5 rounded border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] disabled:opacity-20 cursor-pointer flex items-center justify-center"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -6872,7 +6875,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Pool Branduri Inactive */}
-              <div className="pt-2 border-t border-dashed border-slate-200 dark:border-slate-700">
+              <div className="pt-2 border-t border-dashed border-slate-200 dark:border-white/[0.10]">
                 <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">+ Adaugă Restaurant:</div>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries({ smashme: 'SmashMe', crunch: 'Crunch', rollmaster: 'Roll Master', lovesushi: 'Love Sushi', pokiwoki: 'Poki-Woki' }).map(([k, v]) => {
@@ -6882,7 +6885,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         key={k}
                         type="button"
                         onClick={() => toggleBrand(k)}
-                        className="px-3 py-1.5 rounded-full border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3 py-1.5 rounded-full border border-dashed border-slate-300 dark:border-white/[0.10] hover:border-blue-500 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <span className="text-blue-500">+</span>
                         <BrandLogo brandId={k} size={14} />
@@ -6897,7 +6900,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
             {/* Card: Link & Securitate */}
             <div className="space-y-6">
               {/* Link Kiosk */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-3">
+              <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-3">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Link Kiosk Personalizat</h3>
                 <div className="flex gap-2">
                   <input
@@ -6905,7 +6908,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     placeholder="ex: smashme-brasov"
                     value={formData.kioskUrl || ''}
                     onChange={e => handleChange('kioskUrl', e.target.value)}
-                    className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                   />
                   <button
                     type="button"
@@ -6920,7 +6923,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 </div>
 
                 {/* Link Manager Kiosk */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-blue-500 inline" />
@@ -6934,7 +6937,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     <button
                       type="button"
                       onClick={() => navigator.clipboard.writeText(`${finalKioskUrl}&manager=true`)}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-xs font-bold transition-all cursor-pointer"
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 rounded-full text-xs font-bold transition-all cursor-pointer"
                       title="Copiază link-ul direct pentru Manager"
                     >
                       Copiază
@@ -6953,7 +6956,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
               </div>
 
               {/* Securitate PIN & Blocare Programată Kiosk */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+              <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -6980,7 +6983,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 {usePin && (
                   <div className="pt-2 space-y-6">
                     {/* PIN-uri: Manager și Vânzător */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.10]">
                       <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                           <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
@@ -7001,7 +7004,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                 handleChange('kioskPin', val);
                                 if (val && !usePin) setUsePin(true);
                               }}
-                              className={`w-full px-3.5 py-2.5 pr-10 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all shadow-sm ${formData.kioskPin ? 'font-bold tracking-[0.25em] text-base' : 'font-normal tracking-normal text-sm placeholder:text-slate-400'
+                              className={`w-full px-3.5 py-2.5 pr-10 text-center rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all shadow-sm ${formData.kioskPin ? 'font-bold tracking-[0.25em] text-base' : 'font-normal tracking-normal text-sm placeholder:text-slate-400'
                                 }`}
                             />
                             <button
@@ -7051,7 +7054,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                 handleChange('vendorPin', val);
                                 if (val && !usePin) setUsePin(true);
                               }}
-                              className={`w-full px-3.5 py-2.5 pr-10 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all shadow-sm ${formData.vendorPin ? 'font-bold tracking-[0.25em] text-base' : 'font-normal tracking-normal text-sm placeholder:text-slate-400'
+                              className={`w-full px-3.5 py-2.5 pr-10 text-center rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all shadow-sm ${formData.vendorPin ? 'font-bold tracking-[0.25em] text-base' : 'font-normal tracking-normal text-sm placeholder:text-slate-400'
                                 }`}
                             />
                             <button
@@ -7074,7 +7077,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                               Resetează
                             </button>
                           ) : (
-                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.10] px-2.5 py-1.5 rounded-xl flex items-center gap-1">
                               Opțional
                             </span>
                           )}
@@ -7136,7 +7139,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                     </div>
 
                     {/* Secțiune Blocare Kiosk după Program */}
-                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-4">
+                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.10] space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -7154,18 +7157,18 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                       </div>
 
                       {formData.lockScheduleActive && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-slate-700/60 space-y-4">
+                        <div className="pt-2 border-t border-slate-200 dark:border-white/[0.10] space-y-4">
                           {/* Frecvență: Zilnic vs Personalizat */}
                           <div>
                             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
                               Frecvență activare:
                             </label>
-                            <div className="inline-flex rounded-xl p-1 bg-slate-200/70 dark:bg-slate-700/60 text-xs font-semibold">
+                            <div className="inline-flex rounded-xl p-1 bg-slate-200/70 dark:bg-white/[0.08] text-xs font-semibold">
                               <button
                                 type="button"
                                 onClick={() => handleChange('lockScheduleMode', 'daily')}
                                 className={`px-4 py-1.5 rounded-full transition-all ${(formData.lockScheduleMode || 'daily') === 'daily'
-                                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                                  ? 'bg-white dark:bg-[#161618] text-blue-600 dark:text-blue-400 shadow-sm'
                                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                   }`}
                               >
@@ -7175,7 +7178,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                 type="button"
                                 onClick={() => handleChange('lockScheduleMode', 'custom')}
                                 className={`px-4 py-1.5 rounded-full transition-all ${formData.lockScheduleMode === 'custom'
-                                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                                  ? 'bg-white dark:bg-[#161618] text-blue-600 dark:text-blue-400 shadow-sm'
                                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                   }`}
                               >
@@ -7217,7 +7220,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                       }}
                                       className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${isSelected
                                         ? 'bg-blue-500 text-white border-blue-600 shadow-sm'
-                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                                        : 'bg-white dark:bg-[#1C1C1E] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.10] hover:border-slate-300'
                                         }`}
                                     >
                                       {day.label}
@@ -7238,7 +7241,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                 type="time"
                                 value={formData.lockStartTime || '22:00'}
                                 onChange={e => handleChange('lockStartTime', e.target.value)}
-                                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                               />
                             </div>
                             <div>
@@ -7249,17 +7252,17 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                                 type="time"
                                 value={formData.lockEndTime || '09:00'}
                                 onChange={e => handleChange('lockEndTime', e.target.value)}
-                                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white"
                               />
                             </div>
                           </div>
 
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 bg-white dark:bg-[#1C1C1E] p-2.5 rounded-lg border border-slate-200/60 dark:border-white/[0.10]">
                             Exemplu: între <strong>{formData.lockStartTime || '22:00'}</strong> și <strong>{formData.lockEndTime || '09:00'}</strong>, Kiosk-ul va fi protejat cu PIN. Dacă un angajat deblochează ecranul în acest interval, ecranul rămâne deblocat pe tura respectivă până la următorul interval.
                           </div>
 
                           {/* Opțiune deblocare automată */}
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                          <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/[0.10]">
                             <div>
                               <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                                 <Unlock className="w-3.5 h-3.5 text-emerald-500" />
@@ -7284,7 +7287,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
           </div>
 
           {/* Card: Personalizare Meniu Kiosk */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-[#161618] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Personalizare Meniu Kiosk</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -7302,7 +7305,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                 const localHiddenCount = Object.keys(brandOverrides.hiddenItems || {}).length;
 
                 return (
-                  <div key={brandId} className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                  <div key={brandId} className="p-4 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-xl flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-2.5">
                       <BrandLogo brandId={brandId} size={22} />
                       <span className="text-sm font-bold text-slate-900 dark:text-white">Meniu {bData.brand.name}</span>
@@ -7327,7 +7330,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                             console.error('Auto-save profile error:', err);
                           }
                         }}
-                        className="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white max-w-[260px]"
+                        className="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white max-w-[260px]"
                       >
                         <option value="">Meniu Complet (Implicit)</option>
                         {bData.profiles.map(p => {
@@ -7356,7 +7359,7 @@ function KioskSettingsForm({ loc, backend, initialTab = 'design', onBack, onSave
                         }}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${localHiddenCount > 0
                           ? 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/50 dark:border-blue-800'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          : 'bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/[0.10]'
                           }`}
                       >
                         Editează Vizibilitatea {localHiddenCount > 0 && `(${localHiddenCount} specifice)`}

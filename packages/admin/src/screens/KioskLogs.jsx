@@ -450,7 +450,7 @@ export default function KioskLogs() {
       <div className="apple-card overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[850px]">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <tr className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08]">
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 w-12 text-center">
                 Nr. Crt.
               </th>
@@ -471,7 +471,7 @@ export default function KioskLogs() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.08]">
             {loading ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-slate-400 font-medium">
@@ -506,7 +506,7 @@ export default function KioskLogs() {
               return (
                 <tr
                   key={log.id || idx}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  className="hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors"
                 >
                   {/* Nr. Crt. FĂRĂ tabular-nums */}
                   <td className="px-4 py-3 text-center text-sm font-medium text-slate-400">
@@ -576,7 +576,7 @@ export default function KioskLogs() {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="p-4 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
               Pagina {currentPage} din {totalPages} (Total: {filteredLogs.length} înregistrări)
             </span>
@@ -594,7 +594,7 @@ export default function KioskLogs() {
                   className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium transition-colors ${
                     btn.disabled
                       ? 'text-slate-300 dark:text-slate-700 cursor-not-allowed'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.12] active:scale-95'
                   }`}
                 >
                   {btn.label}

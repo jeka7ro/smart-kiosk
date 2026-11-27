@@ -57,7 +57,7 @@ function HardwareScanCard({ scan }) {
           <Monitor size={14} className="text-slate-500 shrink-0" />
           <span className="uppercase">{scan.locationId}</span>
           {scan.hostname && (
-            <span className="text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-white/[0.05] px-2 py-0.5 rounded-full">
               {scan.hostname}
             </span>
           )}
@@ -97,7 +97,7 @@ function HardwareScanCard({ scan }) {
                   className={`flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg transition-colors ${
                     isPos
                       ? 'bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30'
-                      : 'bg-slate-50 dark:bg-slate-800/50'
+                      : 'bg-slate-50 dark:bg-white/[0.04]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
@@ -143,7 +143,7 @@ function HardwareScanCard({ scan }) {
                   className={`text-xs px-2.5 py-1.5 rounded-lg transition-colors ${
                     isAct
                       ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30'
-                      : 'bg-slate-50 dark:bg-slate-800/50'
+                      : 'bg-slate-50 dark:bg-white/[0.04]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -501,7 +501,7 @@ export default function PrinterLogs() {
       <div className="apple-card overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1000px]">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <tr className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08]">
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 w-12">Nr.</th>
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Data / Ora</th>
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Locație</th>
@@ -533,8 +533,8 @@ export default function PrinterLogs() {
                   <tr
                     key={log._id}
                     onClick={() => setExpandedId(isExpanded ? null : log._id)}
-                    className={`border-b border-slate-100 dark:border-slate-800/50 transition-colors cursor-pointer ${
-                      isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
+                    className={`border-b border-slate-100 dark:border-white/[0.08] transition-colors cursor-pointer ${
+                      isExpanded ? 'bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-slate-50 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <td className="px-4 py-3 text-center text-slate-400 text-xs font-medium">
@@ -585,7 +585,7 @@ export default function PrinterLogs() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium text-[10px] uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 font-medium text-[10px] uppercase">
                         {log.method || '—'}
                       </span>
                     </td>
@@ -645,12 +645,12 @@ export default function PrinterLogs() {
                       : [log.brand || 'smashme'];
 
                     return (
-                      <tr key={`${log._id}-expand`} className="bg-slate-50 dark:bg-slate-800/30">
+                      <tr key={`${log._id}-expand`} className="bg-slate-50 dark:bg-white/[0.03]">
                         <td colSpan={13} className="px-6 py-6">
                           {/* Thermal Receipt Paper Slip */}
-                          <div className="w-full max-w-[320px] mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg p-5 text-xs text-slate-800 dark:text-slate-200 font-sans transition-all">
+                          <div className="w-full max-w-[320px] mx-auto bg-white dark:bg-[#161618] rounded-2xl border border-slate-200 dark:border-white/[0.10] shadow-lg p-5 text-xs text-slate-800 dark:text-slate-200 font-sans transition-all">
                             {/* Receipt header */}
-                            <div className="flex flex-col items-center text-center pb-3 border-b border-dashed border-slate-300 dark:border-slate-700">
+                            <div className="flex flex-col items-center text-center pb-3 border-b border-dashed border-slate-300 dark:border-white/[0.10]">
                               {brandsList.map((b, i) => {
                                 const logoInfo = getReceiptBrandLogo(b);
                                 const initialSrc = logoInfo.mono || logoInfo.color;
@@ -703,7 +703,7 @@ export default function PrinterLogs() {
                                   {log.receiptContent.paymentMethod === 'cash' ? 'NEACHITAT – ACHITAȚI LA CASĂ' : 'ACHITAT CARD POS'}
                                 </span>
 
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-white/[0.05] dark:text-slate-300 uppercase tracking-wider">
                                   {log.receiptContent.orderType === 'takeaway' ? 'LA PACHET' : 'LA MASĂ'}
                                 </span>
                               </div>
@@ -711,11 +711,11 @@ export default function PrinterLogs() {
 
                             {/* Products Section */}
                             <div className="py-2.5">
-                              <div className="text-[11px] font-bold uppercase text-slate-400 tracking-wider pb-1.5 border-b border-slate-200 dark:border-slate-700/60">
+                              <div className="text-[11px] font-bold uppercase text-slate-400 tracking-wider pb-1.5 border-b border-slate-200 dark:border-white/[0.10]">
                                 Produse
                               </div>
 
-                              <div className="py-2 space-y-2 border-b border-dashed border-slate-300 dark:border-slate-700">
+                              <div className="py-2 space-y-2 border-b border-dashed border-slate-300 dark:border-white/[0.10]">
                                 {(log.receiptContent.items || []).map((item, i) => (
                                   <div key={i} className="text-xs">
                                     <div className="flex items-start justify-between gap-2">
@@ -745,7 +745,7 @@ export default function PrinterLogs() {
                             </div>
 
                             {/* Date & Footer */}
-                            <div className="pt-2 text-center text-[11px] text-slate-400 border-t border-dashed border-slate-200 dark:border-slate-800">
+                            <div className="pt-2 text-center text-[11px] text-slate-400 border-t border-dashed border-slate-200 dark:border-white/[0.08]">
                               <div>{log.receiptContent.date}</div>
                             </div>
                           </div>
@@ -760,14 +760,14 @@ export default function PrinterLogs() {
         </table>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 rounded-b-2xl">
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/[0.08] rounded-b-2xl">
           <div className="flex items-center gap-4 text-sm text-slate-500">
             <span className="flex items-center gap-2">
               Afișează
               <select
                 value={itemsPerPage}
                 onChange={e => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-white dark:bg-[#161618] border border-slate-200 dark:border-white/[0.10] rounded-full px-2 py-0.5 font-medium outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -788,7 +788,7 @@ export default function PrinterLogs() {
                 { label: '»', action: () => setCurrentPage(totalPages),  disabled: currentPage === totalPages },
               ].map(btn => (
                 <button key={btn.label} onClick={btn.action} disabled={btn.disabled}
-                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}
+                  className={`w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center transition-colors ${btn.disabled ? 'border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-[#161618] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] cursor-pointer'}`}
                 >{btn.label}</button>
               ))}
             </div>

@@ -11,7 +11,7 @@ export const BANK_ASSETS = {
     name: 'Banca Transilvania',
     short: 'BT',
     padding: 'p-[1.5px]',
-    bgColor: 'bg-white dark:bg-slate-900',
+    bgColor: 'bg-white dark:bg-[#161618]',
     borderColor: 'border-amber-400/80',
     fallbackBg: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 60%, #d97706 100%)',
     fallbackColor: '#000000'
@@ -112,7 +112,7 @@ export const BANK_ASSETS = {
     short: 'LIB',
     padding: 'p-[1px]',
     bgColor: 'bg-white',
-    borderColor: 'border-slate-200 dark:border-slate-700',
+    borderColor: 'border-slate-200 dark:border-white/[0.10]',
     fallbackBg: 'linear-gradient(135deg, #0a2540 0%, #0284c7 100%)',
     fallbackColor: '#ffffff'
   },
@@ -188,7 +188,7 @@ export default function BankLogo({ bankId, bank, size = 20, className = "" }) {
   if (!asset || key === 'other') {
     return (
       <div 
-        className={`relative shrink-0 rounded-full flex items-center justify-center overflow-hidden border border-slate-300 dark:border-slate-700 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 text-slate-600 dark:text-slate-300 shadow-2xs select-none ${className}`}
+        className={`relative shrink-0 rounded-full flex items-center justify-center overflow-hidden border border-slate-300 dark:border-white/[0.10] bg-gradient-to-br from-slate-100 to-slate-200 dark:from-white/[0.06] dark:to-[#161618] text-slate-600 dark:text-slate-300 shadow-2xs select-none ${className}`}
         style={{ width: s, height: s, minWidth: s, minHeight: s }}
         title={bank?.name || 'Alte Bănci'}
       >
@@ -224,7 +224,7 @@ export default function BankLogo({ bankId, bank, size = 20, className = "" }) {
   // Randare oficială Logo Avatar Real
   return (
     <div 
-      className={`relative shrink-0 rounded-full flex items-center justify-center overflow-hidden border border-slate-200/80 dark:border-slate-700/80 shadow-2xs ${asset.bgColor} ${asset.padding} select-none ${className}`}
+      className={`relative shrink-0 rounded-full flex items-center justify-center overflow-hidden border border-slate-200/80 dark:border-white/[0.10] shadow-2xs ${asset.bgColor} ${asset.padding} select-none ${className}`}
       style={{ width: s, height: s, minWidth: s, minHeight: s }}
       title={asset.name}
     >

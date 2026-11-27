@@ -161,7 +161,7 @@ export default function SoftwareReleaseNotesModal({
         aria-modal="true"
       >
         {/* Antet Curat & Profesional: Logo GetApp + Titlu pe un singur rând */}
-        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <img 
               src="/getapp_smart_kiosk_logo.png" 
@@ -174,7 +174,7 @@ export default function SoftwareReleaseNotesModal({
               className="h-7 hidden dark:block object-contain shrink-0" 
             />
 
-            <div className="h-7 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+            <div className="h-7 w-px bg-slate-200 dark:bg-white/[0.09] shrink-0" />
 
             <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight whitespace-nowrap truncate">
@@ -210,13 +210,13 @@ export default function SoftwareReleaseNotesModal({
         {updatePhase === 'notes' ? (
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-xs">
             {/* Selector Aparate Țintă (Toate sau Per Kiosk) */}
-            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-1">
+            <div className="p-1 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/60 dark:border-white/[0.10] flex items-center gap-1">
               <button
                 type="button"
                 onClick={selectAllKiosks}
                 className={`flex-1 py-1.5 px-2.5 rounded-full text-xs font-bold transition-all cursor-pointer text-center ${
                   isAllSelected
-                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-xs'
+                    ? 'bg-white dark:bg-[#2C2C2E] text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -283,7 +283,7 @@ export default function SoftwareReleaseNotesModal({
                 </span>
               </div>
 
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-200 dark:border-slate-700">
+              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-white/[0.05] overflow-hidden p-0.5 border border-slate-200 dark:border-white/[0.10]">
                 <div 
                   className={`h-full rounded-full transition-all duration-300 ease-out ${
                     updatePhase === 'completed' ? 'bg-emerald-500' : 'bg-blue-600'
@@ -313,7 +313,7 @@ export default function SoftwareReleaseNotesModal({
                           ? 'bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-950/30 dark:border-emerald-800/60'
                           : isUpdatingKiosk
                           ? 'bg-blue-50/70 border-blue-200/80 dark:bg-blue-950/30 dark:border-blue-800/60 shadow-xs'
-                          : 'bg-slate-50/50 border-slate-200/60 dark:bg-slate-800/30 dark:border-slate-800'
+                          : 'bg-slate-50/50 border-slate-200/60 dark:bg-white/[0.03] dark:border-white/[0.08]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -322,7 +322,7 @@ export default function SoftwareReleaseNotesModal({
                         ) : isUpdatingKiosk ? (
                           <RefreshCw size={16} className="text-blue-600 dark:text-blue-400 animate-spin shrink-0" />
                         ) : (
-                          <div className="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" />
+                          <div className="w-4 h-4 rounded-full border border-slate-300 dark:border-white/[0.14] shrink-0" />
                         )}
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {kiosk.name}
@@ -364,7 +364,7 @@ export default function SoftwareReleaseNotesModal({
         )}
 
         {/* Subsol Modal */}
-        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-850/60 flex items-center justify-between gap-3 text-xs">
+        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#161618]/60 flex items-center justify-between gap-3 text-xs">
           <div className="text-slate-500 dark:text-slate-400 text-xs font-medium truncate">
             {updatePhase === 'updating'
               ? 'Actualizare în curs, vă rugăm așteptați...'
@@ -380,7 +380,7 @@ export default function SoftwareReleaseNotesModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer active:scale-98"
+                className="px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 dark:bg-[#1C1C1E] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/[0.10] transition-colors cursor-pointer active:scale-98"
               >
                 {canUpdate ? 'Renunță' : 'Închide'}
               </button>
