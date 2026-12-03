@@ -1,5 +1,15 @@
 # Jurnal de modificări — Smart Kiosk (Antigravity ↔ Paperclip)
 
+### 2026-12-03 10:49 — Eliminare Mesaje & Verificări Automate de Dimineață (`09:00` / `10:10` / `10:20`)
+- **Autor:** Antigravity
+- **Ce s-a făcut:**
+  - Eliminate apelurile automate `runMorningPreflightCheck()` de la `10:10` și `10:20` din `packages/backend/src/services/bridgeMonitoringService.js` (nu mai trimite mesaje automate de verificare și nici semnal de test POS dimineața).
+  - Oprit mesajul automat Telegram de la `09:00` din `runDailyBridgeAutoUpdateCheck()` (trimite raport Telegram strict la apel manual `isManual`).
+  - Păstrate intacte toate alertele critice (offline, POS, comenzi, iiko) și comanda manuală `/verificare` din Telegram.
+- **Fișiere:** `packages/backend/src/services/bridgeMonitoringService.js`, `.agents/CHANGELOG.md`
+- **Ramură / Commit:** Local pe `main` (fără `git push`)
+- **Build / Teste:** `node -c packages/backend/src/services/bridgeMonitoringService.js` ✓
+
 ### 2026-11-27 12:46 — Fix Complet P0 + P1 (Crash-uri, Polling Leak, Dark Mode Neutru & Igienă iPad/Safari — 100% Weekend-Safe POS/Kiosk)
 - **Autor:** Antigravity
 - **Ce s-a făcut:**

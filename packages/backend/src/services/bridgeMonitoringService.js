@@ -2114,7 +2114,7 @@ async function runDailyBridgeAutoUpdateCheck(targetChatId = null, isManual = fal
   const canonicalHash = await fetchExpectedBridgeHash(true);
   if (!canonicalHash) {
     console.warn('[AutoUpdate 09:00] ⚠️ Amprenta oficială GitHub nu a putut fi obținută; omit auto-actualizarea.');
-    if ((isManual || telegramConfig.enabled) && destinationChat) {
+    if (isManual && destinationChat) {
       await sendTelegramMessage(
         `⚠️ <b>Verificare automată cod (${timeStr})</b>\nNu am putut obține amprenta oficială GitHub <code>main</code>. Niciun bridge nu a fost repornit.`,
         null,
@@ -2245,7 +2245,7 @@ async function runDailyBridgeAutoUpdateCheck(targetChatId = null, isManual = fal
   }
 
   const report = reportLines.join('\n').trim();
-  if ((isManual || telegramConfig.enabled) && destinationChat) {
+  if (isManual && destinationChat) {
     await sendTelegramMessage(report, null, destinationChat).catch(() => {});
   }
 
@@ -2262,7 +2262,7 @@ async function runDailyBridgeAutoUpdateCheck(targetChatId = null, isManual = fal
   };
 }
 
-// Verificare automata orar zilnic la 09:00 (auto-update cod) si la 10:10 / 10:20 Europe/Bucharest
+// Refresh periodic amprenta SHA-256 + auto-update silențios cod la 09:00 (fără mesaje automate de dimineață pe Telegram și fără verificări automate la 10:10 / 10:20)
 setInterval(() => {
   const nowMs = Date.now();
   if (nowMs - lastPeriodicHashRefreshAt > 30 * 60 * 1000) {
@@ -2274,22 +2274,8 @@ setInterval(() => {
   if (hour === 9 && minute === 0) {
     if (lastAutoUpdate0900Date !== dateStr) {
       lastAutoUpdate0900Date = dateStr;
-      console.log('[BridgeMonitor] 🕘 Este 09:00 Europe/Bucharest! Declanșez verificarea și auto-actualizarea POS Bridge...');
+      console.log('[BridgeMonitor] 🕘 Este 09:00 Europe/Bucharest! Verificare silențioasă amprentă POS Bridge (fără mesaj Telegram)...');
       runDailyBridgeAutoUpdateCheck().catch(e => console.error('[AutoUpdate 09:00] Eroare:', e.message));
-    }
-  }
-  if (hour === 10 && minute === 10) {
-    if (lastCheck1000Date !== dateStr) {
-      lastCheck1000Date = dateStr;
-      console.log(`[BridgeMonitor] ⏰ Este 10:10 Europe/Bucharest! Declanșez verificarea automată de dimineață...`);
-      runMorningPreflightCheck().catch(e => console.error('[MorningCheck 10:10] Eroare:', e.message));
-    }
-  }
-  if (hour === 10 && minute === 20) {
-    if (lastCheck1015Date !== dateStr) {
-      lastCheck1015Date = dateStr;
-      console.log(`[BridgeMonitor] ⏰ Este 10:20 Europe/Bucharest! Declanșez verificarea automată de la 10:20...`);
-      runMorningPreflightCheck().catch(e => console.error('[MorningCheck 10:20] Eroare:', e.message));
     }
   }
 }, 20000);
